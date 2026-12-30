@@ -1,0 +1,274 @@
+{
+  "format": "chiqi/resign-audit/1",
+  "label": "M6-01",
+  "device": "cpu",
+  "simulations": 32,
+  "sampling": "first eligible turn per archived game",
+  "scores": "original and post-rescue continuation of the recorded game",
+  "modelManifest": "f3c8d6a8385156a074446935c5787d61a18151243b2d0fcff98f962ca22e1970",
+  "models": {
+    "Luna": {
+      "tier": "Luna",
+      "step": 9501,
+      "sha256": "56434e33000e0379420b0e0292086588fe8460f29ff68589747852fb71e8fe23"
+    },
+    "Terra": {
+      "tier": "Terra",
+      "step": 2288,
+      "sha256": "6b193ca6790f2096be9b27679b582c469514e8d392383c224b59e8b1c6db430c"
+    },
+    "Sol": {
+      "tier": "Sol",
+      "step": 512,
+      "sha256": "ece887a31369456dde718b060402dad35e27f7326e441e32c0ca62c80d6aa897"
+    },
+    "Astra": {
+      "tier": "Astra",
+      "step": 512,
+      "sha256": "04d897f38a68f5b09efffb2c8413746e63abf6e9e10d90050d70dc89763b0142"
+    },
+    "Luna-old": {
+      "tier": "Luna",
+      "step": 8989,
+      "sha256": "aa8be97f2777294dff88d99ceebb396af4348920ef257e3025c159fbe4532aa8"
+    },
+    "Terra-old": {
+      "tier": "Terra",
+      "step": 1776,
+      "sha256": "8f5cc0349255b30082fbd41e1fd32dbc0738bdfc961d4f99877b156140d602e4"
+    },
+    "Sol-old": {
+      "tier": "Sol",
+      "step": 0,
+      "sha256": "710de6fad28558261e5166f86b29fb93338686ba231b6cc170b2241346cf1dc3"
+    },
+    "Astra-old": {
+      "tier": "Astra",
+      "step": 0,
+      "sha256": "ae393dd32e9e1ef747944e93f748e6c6db5a60297254589b8370c7167b515b67"
+    }
+  },
+  "totals": {
+    "games": 1040,
+    "turns": 252920,
+    "original": {
+      "draw": 4,
+      "black": 627,
+      "white": 409
+    },
+    "settled": {
+      "draw": 2,
+      "black": 632,
+      "white": 406
+    },
+    "winnerChanges": 9,
+    "windows": 90,
+    "evidence": 90,
+    "initial": 15,
+    "candidates": 75,
+    "wouldResign": 90,
+    "savedTurns": 3782,
+    "disagreedOriginal": 0,
+    "disagreedSettled": 0,
+    "differentReplies": 5
+  },
+  "series": {
+    "round-160": {
+      "maxTurns": 160,
+      "gamesSha256": "cd1071a8b4b4a99dfb77809767e3cb9a76e08588b75e919a443b6ffe321952b1",
+      "games": 240,
+      "turns": 38400,
+      "original": {
+        "draw": 3,
+        "black": 133,
+        "white": 104
+      },
+      "settled": {
+        "draw": 2,
+        "black": 138,
+        "white": 100
+      },
+      "winnerChanges": 7,
+      "windows": 1,
+      "evidence": 1,
+      "initial": 0,
+      "candidates": 1,
+      "wouldResign": 1,
+      "savedTurns": 15,
+      "disagreedOriginal": 0,
+      "disagreedSettled": 0,
+      "differentReplies": 0
+    },
+    "round-200": {
+      "maxTurns": 200,
+      "gamesSha256": "9cf51fe91fcf248b0e1574f66b723615324b0bc22e66e937370fa148f6eb8d1b",
+      "games": 240,
+      "turns": 48000,
+      "original": {
+        "draw": 0,
+        "black": 135,
+        "white": 105
+      },
+      "settled": {
+        "draw": 0,
+        "black": 134,
+        "white": 106
+      },
+      "winnerChanges": 1,
+      "windows": 8,
+      "evidence": 8,
+      "initial": 0,
+      "candidates": 8,
+      "wouldResign": 8,
+      "savedTurns": 147,
+      "disagreedOriginal": 0,
+      "disagreedSettled": 0,
+      "differentReplies": 1
+    },
+    "round-01": {
+      "maxTurns": 300,
+      "gamesSha256": "24edb34602d881703b61bda526aaa9809d910071bcaa25cbfb9c41b6fe1abc20",
+      "games": 240,
+      "turns": 71702,
+      "original": {
+        "draw": 1,
+        "black": 145,
+        "white": 94
+      },
+      "settled": {
+        "draw": 0,
+        "black": 146,
+        "white": 94
+      },
+      "winnerChanges": 1,
+      "windows": 27,
+      "evidence": 27,
+      "initial": 0,
+      "candidates": 27,
+      "wouldResign": 27,
+      "savedTurns": 1181,
+      "disagreedOriginal": 0,
+      "disagreedSettled": 0,
+      "differentReplies": 2
+    },
+    "challenge-01": {
+      "maxTurns": 300,
+      "gamesSha256": "2ba79db2df5ab0d3af6ce9b5363f3223d7a804f2d91a1225dec65154236d22f6",
+      "games": 320,
+      "turns": 94818,
+      "original": {
+        "draw": 0,
+        "black": 214,
+        "white": 106
+      },
+      "settled": {
+        "draw": 0,
+        "black": 214,
+        "white": 106
+      },
+      "winnerChanges": 0,
+      "windows": 54,
+      "evidence": 54,
+      "initial": 15,
+      "candidates": 39,
+      "wouldResign": 54,
+      "savedTurns": 2439,
+      "disagreedOriginal": 0,
+      "disagreedSettled": 0,
+      "differentReplies": 2
+    }
+  },
+  "casesSha256": "f491e3022a390a3a740d6c0b0098bfbe6fb76ccd0bb5a6ad19f858f1b6fb9b05",
+  "cases": [
+    {"key":"round-160-163","turn":145,"seat":"Sol","side":2,"value":-0.9963438510894775,"chosen":-0.9966404139995575,"reply":[776],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":15},
+    {"key":"round-200-51","turn":193,"seat":"Sol","side":2,"value":-0.9993964433670044,"chosen":-0.9986599485079447,"reply":[815],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":7},
+    {"key":"round-200-57","turn":181,"seat":"Astra","side":2,"value":-0.9997126460075378,"chosen":-0.9985345244407654,"reply":[815],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":19},
+    {"key":"round-200-114","turn":189,"seat":"Luna","side":2,"value":-0.999538004398346,"chosen":-0.9982418864965439,"reply":[1],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":11},
+    {"key":"round-200-129","turn":143,"seat":"Astra","side":2,"value":-0.9992504119873047,"chosen":-0.9984211325645447,"reply":[113],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":57},
+    {"key":"round-200-146","turn":193,"seat":"Luna","side":2,"value":-0.9878332614898682,"chosen":-0.986112642288208,"reply":[932],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":7},
+    {"key":"round-200-156","turn":177,"seat":"Sol","side":2,"value":-0.9999051690101624,"chosen":-0.9997813900311788,"reply":[1127],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":23},
+    {"key":"round-200-159","turn":187,"seat":"Sol","side":2,"value":-0.9993128180503845,"chosen":-0.9993362352252007,"reply":[822],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":13},
+    {"key":"round-200-224","turn":190,"seat":"Sol","side":1,"value":-0.9996089339256287,"chosen":-0.9989920914173126,"reply":[819],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":10},
+    {"key":"round-01-2","turn":177,"seat":"Luna","side":2,"value":-0.9819419384002686,"chosen":-0.984491901738303,"reply":[98],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":123},
+    {"key":"round-01-4","turn":263,"seat":"Luna","side":2,"value":-0.9993191361427307,"chosen":-0.998012363910675,"reply":[1136,1280],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":26},
+    {"key":"round-01-6","turn":255,"seat":"Luna","side":2,"value":-0.9994226694107056,"chosen":-0.9981542627016703,"reply":[120],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":14},
+    {"key":"round-01-11","turn":261,"seat":"Astra","side":2,"value":-0.999998927116394,"chosen":-0.9999207496643067,"reply":[63],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":26},
+    {"key":"round-01-44","turn":237,"seat":"Terra","side":2,"value":-0.9998747706413269,"chosen":-0.9992655018965403,"reply":[873,983],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":52},
+    {"key":"round-01-49","turn":282,"seat":"Luna","side":1,"value":-0.9996758103370667,"chosen":-0.9979136288166046,"reply":[38],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":18},
+    {"key":"round-01-70","turn":261,"seat":"Terra","side":2,"value":-0.9999496340751648,"chosen":-0.9995632129056113,"reply":[34],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":39},
+    {"key":"round-01-71","turn":292,"seat":"Sol","side":1,"value":-0.9999967217445374,"chosen":-0.9998273452123007,"reply":[3],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":8},
+    {"key":"round-01-75","turn":248,"seat":"Luna","side":1,"value":-0.9996742010116577,"chosen":-0.997171938419342,"reply":[434],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":12},
+    {"key":"round-01-81","turn":251,"seat":"Astra","side":2,"value":-0.9993739128112793,"chosen":-0.998795467264512,"reply":[1245],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":49},
+    {"key":"round-01-96","turn":248,"seat":"Astra","side":1,"value":-0.9999935030937195,"chosen":-0.9999286085367203,"reply":[15],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":44},
+    {"key":"round-01-97","turn":228,"seat":"Luna","side":1,"value":-0.9977126121520996,"chosen":-0.9956000566482544,"reply":[825,931,822],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":30},
+    {"key":"round-01-112","turn":259,"seat":"Luna","side":2,"value":-0.9994836449623108,"chosen":-0.9981546103954315,"reply":[1091,1280],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":22},
+    {"key":"round-01-114","turn":157,"seat":"Luna","side":2,"value":-0.9977712035179138,"chosen":-0.9945666193962097,"reply":[1096],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":52},
+    {"key":"round-01-116","turn":204,"seat":"Sol","side":1,"value":-0.9998051524162292,"chosen":-0.9992341314043317,"reply":[755],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":96},
+    {"key":"round-01-125","turn":171,"seat":"Astra","side":2,"value":-0.9998638033866882,"chosen":-0.9995642751455307,"reply":[91],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":129},
+    {"key":"round-01-131","turn":297,"seat":"Astra","side":2,"value":-0.9999645948410034,"chosen":-0.9997955475534711,"reply":[1276],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":3},
+    {"key":"round-01-140","turn":281,"seat":"Terra","side":2,"value":-0.9999996423721313,"chosen":-0.9999133774212429,"reply":[985],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":14},
+    {"key":"round-01-142","turn":256,"seat":"Astra","side":1,"value":-0.9999929666519165,"chosen":-0.9998821169137955,"reply":[699],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":44},
+    {"key":"round-01-143","turn":230,"seat":"Sol","side":1,"value":-0.9999787211418152,"chosen":-0.9998091459274292,"reply":[1133],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":70},
+    {"key":"round-01-152","turn":265,"seat":"Terra","side":2,"value":-0.9999991059303284,"chosen":-0.9999380310376486,"reply":[24],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":22},
+    {"key":"round-01-154","turn":291,"seat":"Terra","side":2,"value":-0.9999968409538269,"chosen":-0.9997533559799194,"reply":[102],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":9},
+    {"key":"round-01-166","turn":297,"seat":"Terra","side":2,"value":-0.9999963641166687,"chosen":-0.9998288949330648,"reply":[94],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":3},
+    {"key":"round-01-203","turn":282,"seat":"Sol","side":1,"value":-0.9999926686286926,"chosen":-0.9998009353876114,"reply":[1199],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":18},
+    {"key":"round-01-218","turn":215,"seat":"Luna","side":2,"value":-0.9839356541633606,"chosen":-0.986720894064222,"reply":[984],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":85},
+    {"key":"round-01-225","turn":232,"seat":"Terra","side":1,"value":-0.9999851584434509,"chosen":-0.9994985659917196,"reply":[788],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":54},
+    {"key":"round-01-239","turn":181,"seat":"Astra","side":2,"value":-0.9997200965881348,"chosen":-0.9994143322110176,"reply":[815],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":119},
+    {"key":"challenge-01-16","turn":255,"seat":"Luna","side":2,"value":-0.9947250485420227,"chosen":-0.9935459613800048,"reply":[784],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":45},
+    {"key":"challenge-01-20","turn":269,"seat":"Luna","side":2,"value":-0.9965860843658447,"chosen":-0.9944579059427435,"reply":[779],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":31},
+    {"key":"challenge-01-21","turn":176,"seat":"Luna","side":1,"value":-0.999217689037323,"chosen":-0.994811495145162,"reply":[88],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":38},
+    {"key":"challenge-01-24","turn":191,"seat":"Luna","side":2,"value":-0.9946933388710022,"chosen":-0.9921772917111714,"reply":[1032],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":58},
+    {"key":"challenge-01-35","turn":234,"seat":"Luna","side":1,"value":-0.998915433883667,"chosen":-0.9979232649008433,"reply":[858,1280],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":28},
+    {"key":"challenge-01-36","turn":221,"seat":"Luna","side":2,"value":-0.997612714767456,"chosen":-0.9963502486546835,"reply":[109],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":34},
+    {"key":"challenge-01-41","turn":271,"seat":"Luna-old","side":2,"value":-0.9989972710609436,"chosen":-0.9981553355852762,"reply":[46],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":29},
+    {"key":"challenge-01-45","turn":243,"seat":"Luna-old","side":2,"value":-0.998212993144989,"chosen":-0.9953534066677093,"reply":[114],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":36},
+    {"key":"challenge-01-46","turn":277,"seat":"Luna","side":2,"value":-0.9997608661651611,"chosen":-0.9985375702381134,"reply":[1034],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":14},
+    {"key":"challenge-01-57","turn":296,"seat":"Luna","side":1,"value":-0.997951865196228,"chosen":-0.996410071849823,"reply":[55],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":4},
+    {"key":"challenge-01-60","turn":242,"seat":"Luna-old","side":1,"value":-0.9996252655982971,"chosen":-0.9980834219604731,"reply":[1079],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":38},
+    {"key":"challenge-01-74","turn":294,"seat":"Luna-old","side":1,"value":-0.9997886419296265,"chosen":-0.998028576374054,"reply":[79],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":6},
+    {"key":"challenge-01-78","turn":171,"seat":"Luna","side":2,"value":-0.9880517721176147,"chosen":-0.9867747545242309,"reply":[876],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":74},
+    {"key":"challenge-01-98","turn":265,"seat":"Terra","side":2,"value":-0.9999992251396179,"chosen":-0.9999027848243713,"reply":[1104],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":35},
+    {"key":"challenge-01-104","turn":220,"seat":"Terra-old","side":1,"value":-0.9999995827674866,"chosen":-0.9998684644699096,"reply":[10],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":30},
+    {"key":"challenge-01-111","turn":264,"seat":"Terra","side":1,"value":-0.9999886155128479,"chosen":-0.9998338937759399,"reply":[1251,1262],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":34},
+    {"key":"challenge-01-115","turn":215,"seat":"Terra-old","side":2,"value":-0.9999749660491943,"chosen":-0.9998061805963516,"reply":[12],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":62},
+    {"key":"challenge-01-118","turn":177,"seat":"Terra","side":2,"value":-0.999269425868988,"chosen":-0.9989811096872602,"reply":[1248],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":100},
+    {"key":"challenge-01-125","turn":199,"seat":"Terra-old","side":2,"value":-0.9998165965080261,"chosen":-0.9997562711889093,"reply":[876],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":78},
+    {"key":"challenge-01-135","turn":211,"seat":"Terra-old","side":2,"value":-0.9998822212219238,"chosen":-0.9996686322348458,"reply":[900,1280],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":50},
+    {"key":"challenge-01-143","turn":256,"seat":"Terra","side":1,"value":-0.9999723434448242,"chosen":-0.9997085481882095,"reply":[750],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":44},
+    {"key":"challenge-01-147","turn":176,"seat":"Terra","side":1,"value":-0.9999136924743652,"chosen":-0.9998067170381546,"reply":[32],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":42},
+    {"key":"challenge-01-165","turn":256,"seat":"Sol","side":1,"value":-0.9999920725822449,"chosen":-0.9998823006947836,"reply":[1239],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":36},
+    {"key":"challenge-01-170","turn":249,"seat":"Sol","side":2,"value":-0.9996309876441956,"chosen":-0.9993306040763855,"reply":[1223,1111],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":51},
+    {"key":"challenge-01-176","turn":229,"seat":"Sol","side":2,"value":-0.9999986886978149,"chosen":-0.9998622059822082,"reply":[5],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":36},
+    {"key":"challenge-01-186","turn":223,"seat":"Sol","side":2,"value":-0.9997677206993103,"chosen":-0.9996658699078993,"reply":[34],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":50},
+    {"key":"challenge-01-191","turn":245,"seat":"Sol-old","side":2,"value":-0.9999581575393677,"chosen":-0.9998504850599501,"reply":[34],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":55},
+    {"key":"challenge-01-192","turn":211,"seat":"Sol","side":2,"value":-0.999882698059082,"chosen":-0.9997004601690505,"reply":[1264],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":82},
+    {"key":"challenge-01-194","turn":271,"seat":"Sol","side":2,"value":-0.9999947547912598,"chosen":-0.9999120086431503,"reply":[48],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":29},
+    {"key":"challenge-01-198","turn":165,"seat":"Sol","side":2,"value":-0.9998699426651001,"chosen":-0.9994016885757446,"reply":[985],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":78},
+    {"key":"challenge-01-199","turn":255,"seat":"Sol-old","side":2,"value":-0.9999964833259583,"chosen":-0.9998550812403361,"reply":[55],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":40},
+    {"key":"challenge-01-203","turn":246,"seat":"Sol","side":1,"value":-0.9998396635055542,"chosen":-0.9997889399528503,"reply":[699],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":48},
+    {"key":"challenge-01-204","turn":212,"seat":"Sol-old","side":1,"value":-0.9999041557312012,"chosen":-0.999272084236145,"reply":[1264],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":88},
+    {"key":"challenge-01-208","turn":287,"seat":"Sol","side":2,"value":-0.9999986290931702,"chosen":-0.9999323636293411,"reply":[105],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":13},
+    {"key":"challenge-01-211","turn":226,"seat":"Sol","side":1,"value":-0.9999992251396179,"chosen":-0.9999303221702576,"reply":[107],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":38},
+    {"key":"challenge-01-227","turn":208,"seat":"Sol","side":1,"value":-0.9761248230934143,"chosen":-0.9892052045235267,"reply":[1272],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":56},
+    {"key":"challenge-01-236","turn":215,"seat":"Sol","side":2,"value":-0.9997909665107727,"chosen":-0.9996714989344279,"reply":[1255,1273],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":80},
+    {"key":"challenge-01-240","turn":223,"seat":"Sol","side":2,"value":-0.999991774559021,"chosen":-0.9999046921730042,"reply":[119],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":28},
+    {"key":"challenge-01-242","turn":269,"seat":"Astra","side":2,"value":-0.9999244809150696,"chosen":-0.9995819192666274,"reply":[828],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":31},
+    {"key":"challenge-01-248","turn":179,"seat":"Astra","side":2,"value":-0.9998406171798706,"chosen":-0.9995563924312592,"reply":[1259],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":106},
+    {"key":"challenge-01-249","turn":275,"seat":"Astra-old","side":2,"value":-0.9999996423721313,"chosen":-0.9999450378947787,"reply":[974],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":25},
+    {"key":"challenge-01-261","turn":213,"seat":"Astra-old","side":2,"value":-0.9998722672462463,"chosen":-0.999741276105245,"reply":[73],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":52},
+    {"key":"challenge-01-262","turn":221,"seat":"Astra","side":2,"value":-0.9999300837516785,"chosen":-0.9998055895169576,"reply":[932],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":72},
+    {"key":"challenge-01-268","turn":267,"seat":"Astra","side":2,"value":-0.9999218583106995,"chosen":-0.999720594882965,"reply":[873],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":33},
+    {"key":"challenge-01-274","turn":233,"seat":"Astra","side":2,"value":-0.9999999403953552,"chosen":-0.9999615401029587,"reply":[52],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":16},
+    {"key":"challenge-01-276","turn":163,"seat":"Astra","side":2,"value":-0.9998539686203003,"chosen":-0.9996963404119015,"reply":[33],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":96},
+    {"key":"challenge-01-282","turn":229,"seat":"Astra","side":2,"value":-0.999782145023346,"chosen":-0.9996373176574707,"reply":[932],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":71},
+    {"key":"challenge-01-297","turn":289,"seat":"Astra-old","side":2,"value":-0.9999150037765503,"chosen":-0.9998704974467938,"reply":[1151,1280],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":11},
+    {"key":"challenge-01-299","turn":265,"seat":"Astra-old","side":2,"value":-0.9999691247940063,"chosen":-0.9998591616749763,"reply":[88],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":35},
+    {"key":"challenge-01-300","turn":193,"seat":"Astra","side":2,"value":-0.9998359680175781,"chosen":-0.9997459650039673,"reply":[168],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":56},
+    {"key":"challenge-01-307","turn":288,"seat":"Astra","side":1,"value":-0.9999999403953552,"chosen":-0.9999923557043076,"reply":[51],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":6},
+    {"key":"challenge-01-309","turn":190,"seat":"Astra","side":1,"value":-0.9999759793281555,"chosen":-0.9998813271522522,"reply":[68],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":46},
+    {"key":"challenge-01-311","turn":182,"seat":"Astra","side":1,"value":-0.999994695186615,"chosen":-0.9999020397663116,"reply":[32],"wouldResign":true,"originalWinner":2,"settledWinner":2,"savedTurns":44},
+    {"key":"challenge-01-316","turn":279,"seat":"Astra","side":2,"value":-0.9999935030937195,"chosen":-0.9998141229152679,"reply":[119],"wouldResign":true,"originalWinner":1,"settledWinner":1,"savedTurns":21}
+  ]
+}

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>吃棋 · 四档竞技</title>
+<style>
+:root{--ink:#183b36;--muted:#536e67;--pine:#106653;--blue:#3f6b89;--copper:#99532a;--gold:#f1d39c;--line:#dae5df;--wash:#f1f6f3;--sand:#f8f5ec}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4ee;color:var(--ink);font:15px/1.65 "Microsoft YaHei UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1150px;margin:auto;padding:22px 28px 58px}
+a{color:var(--pine);text-underline-offset:4px}button,select,input{font:inherit;accent-color:var(--pine)}
+button,select{padding:7px 12px;border:1px solid #c8d9d1;background:white;color:var(--ink);border-radius:9px;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:var(--wash);border-color:var(--pine)}
+button:disabled{cursor:default;opacity:.45}
+button.primary,button[aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #deaa58;outline-offset:3px}
+header,nav,footer,.title,.line,.tools,.legend,.between{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,footer,.title,.between{justify-content:space-between}
+nav{margin-bottom:17px;font-size:14px}nav b{letter-spacing:2px}nav span{overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+header,section{border:1px solid var(--line);border-radius:19px;padding:25px 28px;margin-bottom:18px;background:white}
+header{background:#143e37;color:#fff;position:relative;overflow:hidden;padding:25px 34px;min-height:178px;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.32;letter-spacing:1px;margin:6px 0}
+h2{font-size:22px;line-height:1.5}h3{font-size:16px}
+header p{color:#d3e6df;font-size:14px}
+#sigil{position:absolute;color:#386258;right:9%;width:220px;transform:rotate(12deg);pointer-events:none}
+header>div{position:relative}#badge{color:var(--gold);font-size:14px;letter-spacing:1px}
+#sum{padding-left:25px;border-left:1px solid #637c73}#sum b{font-size:42px;display:block;line-height:1.3}
+#sum small{color:#ccdfd8}.over{font-weight:600;font-size:12px;letter-spacing:1.9px;color:var(--pine);margin-bottom:5px}
+.meta,small,.help,footer{font-size:13px;color:var(--muted)}
+.meta,.help{margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:17px 0}
+.card{background:#f5f8f4;border:1px solid #e0e9e2;padding:15px 18px;border-radius:13px}
+.card .score{font-size:30px;line-height:1.36;font-weight:700;color:var(--pine);display:block;margin:6px 0}
+.card.highlight{background:#fcf6e9;border-color:#f0e1c5}.card.highlight .score{color:var(--copper)}
+.card:only-child{grid-column:1/-1}.card .score.rejected,.card .score.stale{color:var(--copper)}
+.card strong{font-size:18px}.card small{font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+td,th{text-align:right;white-space:nowrap;padding:10px 11px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}th{color:var(--muted);font-weight:500;background:#f4f8f4}
+td:first-child{font-weight:600}td b{color:var(--pine)}
+.scroll{overflow-x:auto;scrollbar-width:thin}
+.bar{display:flex;height:10px;min-width:100px;background:#e4ebe6;border-radius:8px;overflow:hidden}
+.bar i:first-child,.dot.win{background:var(--pine)}.bar i:nth-child(2),.dot.draw{background:#b7c6bf}.bar i:nth-child(3),.dot.loss{background:#ae6537}
+.legend{gap:18px;font-size:13px;margin-top:12px}
+.dot{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:3px}.ok{color:var(--pine)}.bad{color:var(--copper)}
+#duels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.duel{min-width:0;border:1px solid var(--line);border-radius:13px;padding:14px 17px}
+.duel .between{gap:5px}.duel .bar{margin:8px 0}
+.pairs{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.pairs button{min-width:31px;padding:4px 8px;font-size:13px;color:white;background:var(--pine);border:0;border-radius:6px}
+.pairs button.draw{background:#657d74}.pairs button.loss{background:#99532a}
+.pairs button:hover{filter:brightness(.8)}
+aside{margin-top:14px;background:var(--wash);border-left:3px solid var(--pine);font-size:14px;padding:10px 14px}
+details{margin-top:12px}summary{cursor:pointer;font-size:14px;color:var(--pine);font-weight:600}
+#replay{scroll-margin-top:12px}.tools{gap:8px;margin-top:14px}
+.tools select{flex:1;min-width:0}#game{flex:2}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;margin-top:15px;align-items:center}
+#board{padding:8px;background:#f5f3e8;border-radius:15px}
+#board svg{display:block;width:100%;max-width:420px;margin:auto}
+#range{width:100%;margin:14px 0 0}#players{font-size:20px;font-weight:700}
+#last{font-size:17px;color:var(--pine);font-weight:600}
+#points{display:grid;grid-template-columns:1fr auto 1fr;gap:11px;align-items:center;margin:14px 0}
+#points div{background:var(--wash);border-radius:10px;padding:10px 15px}
+#points b{font-size:29px;line-height:1.4;display:block}
+#points div:last-child{text-align:right}#points div:last-child b{color:var(--blue)}
+#finish{padding:12px;background:var(--sand);border-radius:10px;margin:10px 0}
+#status,#capture{font-size:14px}
+#list{font-size:13px;max-height:186px;overflow-y:auto;scrollbar-width:thin;margin-top:12px;border-top:1px solid var(--line)}
+#list button{display:flex;align-items:center;gap:9px;border:none;border-bottom:1px solid var(--line);border-radius:0;width:100%;padding:5px 8px;text-align:left}
+#list button b{min-width:28px}#list button span:last-child{margin-left:auto;white-space:nowrap}
+#list button[aria-current=true]{background:#e4f1e8;color:var(--pine)}
+#meta td:last-child{max-width:310px;overflow:hidden;text-overflow:ellipsis}
+code{font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:840px){main{padding:14px 16px 35px}header,section{padding:19px 20px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout,#duels{grid-template-columns:1fr}
+header{min-height:0}#sum{display:none}#sigil{opacity:.36;right:-35px}
+#board svg{max-width:360px}.card{padding:11px 14px}.card .score{font-size:25px}
+h2{font-size:20px}td,th{font-size:13px;padding:8px}.tools button{font-size:14px;padding:7px 10px}
+#game{flex-basis:100%}.tools select{font-size:14px}.legend{gap:10px}.duel{padding:12px 14px}}
+@media(max-width:430px){main{padding:12px}header,section{padding:15px;border-radius:14px}
+.grid{gap:8px}.card{padding:10px 11px}.card strong{font-size:16px}.card small{display:block;font-size:12px}
+#players{font-size:17px}.line,.between{gap:8px}.tools{gap:6px}.pairs button{min-width:27px}
+#list button{font-size:12px}#points div{padding:8px}body{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<nav><b>吃棋　/　M6 联赛</b><span id="job"></span></nav>
+<header>
+<svg id="sigil" viewBox="0 0 180 200" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="1.6"><path d="M90 6 171 147H9ZM90 194 9 53H171ZM36 100H144M63 53 117 147M63 147 117 53"/><circle cx="90" cy="100" r="46"/><circle cx="90" cy="100" r="19"/></g></svg>
+<div><div id="badge"></div><h1 id="heading"></h1><p id="sub"></p><p id="runtime"></p></div>
+<div id="sum"><small>完成对局</small><b id="total"></b><small>已独立复算胜负</small></div>
+</header>
+<section id="rank">
+<div class="over">01　成绩</div><h2 id="ranktitle"></h2>
+<div class="grid" id="cards"></div>
+<div class="scroll"><table id="results"></table></div>
+<p class="help" id="notes"></p>
+<details id="endings"><summary id="endtitle"></summary><div class="scroll"><table id="endtable"></table></div>
+<p class="help" id="endnote">双方顺次停着优先判为双停结束。其余达到规定手数的对局按当时盘面结算。两类都计入成绩。</p></details>
+<details id="criteria" open><summary>查看计算与选拔规则</summary><p class="help" id="rule"></p></details>
+<aside id="skips" hidden></aside>
+</section>
+<section id="matrix">
+<div class="over">02　换色对照</div><h2 id="matrix-title"></h2>
+<p class="help" id="guide"></p>
+<div class="legend"><span><i class="dot win"></i>左方胜</span><span><i class="dot draw"></i>平局</span><span><i class="dot loss"></i>右方胜</span></div>
+<div id="duels"></div>
+</section>
+<section id="replay">
+<div class="over">03　棋谱</div>
+<div class="title"><h2>逐手复盘</h2><div class="line"><button id="swap">同开局换色局</button><button id="export" class="primary">导出整局</button></div></div>
+<div class="tools">
+<select id="match" aria-label="对手组合"></select><select id="game" aria-label="对局"></select>
+</div>
+<div class="layout">
+<div><div id="board"></div>
+<input type="range" id="range" min="0" max="300" value="0" aria-label="回放手数">
+<div class="between"><b id="position"></b><small id="status"></small></div>
+<div class="tools"><button id="first">起点</button><button id="prev">上手</button><button id="play" class="primary">播放</button><button id="next">下手</button><button id="end">终局</button><button id="prefix">导出至此</button></div></div>
+<div><div id="players"></div><div id="points"></div><div id="last"></div><div class="meta" id="capture"></div><div class="meta" id="review" hidden></div><div id="finish"></div>
+<div class="line"><button id="swing">看最大提子</button><button id="mid">看第 120 手</button></div>
+<div id="list" aria-label="逐手棋谱"></div></div>
+</div>
+<p class="help">分数为当前盘面的存活棋子加独占空位，橙色线条标明最后一手。拖动进度条或点击棋谱可定位具体手数。导出的棋谱可直接导入本地游戏。</p>
+</section>
+<section>
+<div class="over">04　版本记录</div><h2>本场冻结权重</h2>
+<div class="scroll"><table id="meta"></table></div><p class="help" id="version"></p>
+</section>
+<footer><a href="summary.json">成绩数据</a><a href="games.json">全场棋谱</a><a href="audit.json">核验记录</a><a href="manifest.json">赛事清单</a></footer>
+</main>
+<script>/*RULES*/</script>
+<script>
+'use strict'
+const {info:d,games,mode,seed,device,excluded}=/*DATA*/null
+const $=s=>document.getElementById(s)
+const say=(id,text)=>{$(id).textContent=text}
+const node=(tag,text='')=>{const x=document.createElement(tag);x.textContent=text;return x}
+const pct=v=>(100*v).toFixed(1)+'%'
+const fmt=n=>n.toLocaleString('en-US')
+const pm=n=>n===null?'—':(n>0?'+':'')+n.toFixed(2)
+const record=r=>r.wins+' 胜 '+r.draws+' 和 '+r.losses+' 负'
+const challenge=d.mode==='challenge'
+const control=mode==='control'
+const rescue=d.rules==='rescue'
+const format=rescue?'chiqi/2':'chiqi/1'
+const variant=rescue?'判死计分':'经典计分'
+const label=key=>key.endsWith('-old')?key.slice(0,-4)+(control?' 更新前':' 在任'):key+(control?' 更新后':challenge?' 候选':'')
+function table(id,headers,rows){
+  const grid=$(id),head=grid.createTHead().insertRow()
+  for(const h of headers)head.append(node('th',h))
+  const list=grid.createTBody()
+  for(const row of rows){
+    const tr=list.insertRow()
+    for(const v of row){
+      const td=tr.insertCell()
+      if(v instanceof Node)td.append(v)
+      else td.textContent=v
+    }
+  }
+}
+say('job',d.label+'　/　'+d.name)
+say('badge',control?'同档换色对局　·　仅评测':challenge?'候选权重　·　双组选拔':(mode==='champions'?'在任清单':'候选清单')+'　·　六组配对')
+say('heading',control?'训练前后对照':challenge?'分档晋级挑战':'四档换色循环赛')
+say('sub',d.games+' 局，每组 '+d.pairs+' 对开局　·　每次决策搜索 '+d.simulations+' 次　·　'+variant+'，上限 '+d.turns+' 手，关闭认输')
+say('runtime','累计 '+Math.floor(d.seconds/60)+' 分 '+Math.floor(d.seconds%60)+' 秒　·　'+fmt(d.actions)+' 次开局后决策')
+say('total',d.games)
+document.title=d.name+' · 吃棋竞技'
+const statuses={promoted:'已晋级',rejected:'未通过',dry:'预演通过',stale:'版本已变'}
+function card(tier,value,description,detail,style=''){
+  const box=node('div');box.className='card'+(style==='leader'?' highlight':'')
+  box.append(node('strong',tier))
+  const b=node('b',value);b.className='score '+style
+  box.append(b,node('div',description),node('small',detail))
+  $('cards').append(box)
+}
+const list=challenge?Object.entries(d.challenges):d.rankings.map(r=>[r.tier,r])
+if(challenge){
+  say('ranktitle',control?'更新后的对局成绩':'候选对本档在任')
+  for(const [k,r] of list){
+    if(control)card(k,pct(r.score),record(r),fmt(d.models[k+'-old'].step)+' 步 → '+fmt(d.models[k].step)+' 步')
+    else card(k,statuses[r.decision],record(r),r.reasons.join('，')||'两组得分及跟停均达标',r.decision)
+  }
+  table('results',[control?'更新后':'候选','第一组','第二组','总得分率','胜题跟停','负题误停','平均净分'],list.map(([k,r])=>
+    [k,...r.groups.map(g=>pct(g.score)),pct(r.score),r.probe.winTaken+'/'+r.probe.winReplies,r.probe.loseTaken+'/'+r.probe.loseReplies,pm(r.mean)]))
+  say('notes','每档独立选拔。胜题跟停和负题误停只测原始网络在合法动作中的首选，不加收官保护或树搜索。')
+  say('rule','两组使用不同留出开局，每组至少 20 对且得分率均不低于 55%。'+variant+'晋级要求采用 '+(rescue?160:300)+' 手上限，每次决策搜索至少 16 次。M4 跟停诊断留出集上的胜题首选正确率至少 90%，负题误停率至多 5%。只有参赛时的两份权重仍有效，才会自动晋级。预演只记录成绩。')
+  say('matrix-title','两批独立开局')
+  if(control){
+    say('notes','每档新权重对阵本次训练前的权重。跟停测试只看更新后模型的原始首选。')
+    say('rule','每个开局交换黑白各下一盘。更新后模型每胜一局计 1 分，平局计半分。两组都使用相同规则及搜索预算。这场只比较训练前后的棋力，不参与晋级。')
+    $('criteria').querySelector('summary').textContent='查看对照方式'
+  }
+}else{
+  say('ranktitle','本场相对棋力')
+  for(const [k,r] of list)card(k,r.elo.toFixed(1),record(r),'得分率 '+pct(r.score),
+    r.elo===list[0][1].elo&&r.elo>list[1][1].elo?'leader':'')
+  table('results',['模型','执黑获胜','执白获胜','平均净分',...(d.turns>120?['白方 120 手']:[]),d.turns>180?'白方 180 手':'白方终局','丢大群局数','有增益却先停'],list.map(([k,r])=>
+    [k,r.blackWins+'/'+r.black,r.whiteWins+'/'+r.white,pm(r.mean),...(d.turns>120?[pm(r.white120)]:[]),pm(r.white180),r.loss12,r.avoidable]))
+  say('notes','白方净分按该模型执白时的平均分差计算，提前结束沿用终局分差。丢大群指单次被提至少 12 子。最后一列统计尚能安全落子增分时选择先停的次数。')
+  say('rule','同一开局依次交给六组配对，每组互换黑白。胜得 1 分，和得半分。按每组加一局虚拟和棋后的得分比计算 Elo 分差，再以四档均值 1,500 做最小二乘拟合。虚拟和棋仅用于评级。本场分数不跨赛事累加，开局较少时排名容易波动。循环赛不触发晋级。')
+  say('matrix-title','六组直接交手')
+}
+const passes=games.filter(g=>g.summary.reason==='passes').length
+if(rescue){
+  const a=d.adjudication
+  say('endnote','双停优先。双停与手数上限两种终局均按判死结果计分。'+a.games+' 局移除了 '+a.removed+' 枚死子，'+a.contested+' 局双方均有必死群，按原盘保留双方棋子。另有 '+a.unknown+' 个未能判定的棋群予以保留。判死移除不计入实战提子。')
+}
+say('endtitle','按终局方式查看成绩　双停 '+passes+' 局，达到上限 '+(d.games-passes)+' 局')
+table('endtable',[control?'更新后':challenge?'候选':'模型','双停战绩','上限战绩','先停次数','有增益却先停'],list.map(([k,r])=>
+  [k,record(r.endings.passes),record(r.endings.limit),r.first,r.avoidable]))
+if(Object.keys(d.skipped).length){
+  $('skips').hidden=false
+  say('skips','跳过　'+Object.keys(d.skipped).join('、')+'。对应候选尚未更新。')
+}
+if(!games.length){
+  for(const id of ['replay','matrix','cards','results','meta','endings'])$(id).hidden=true
+}
+say('guide','按左方模型统计，格子显示局号。点击可以复盘，同一开局的两局连排。')
+table('meta',['模型','步数','参数量','权重摘要','来源'],Object.entries(d.models).map(([k,v])=>{
+  const code=node('code',v.sha256.slice(0,12));code.title=v.sha256
+  return [label(k),fmt(v.step),fmt(v.parameters),code,v.source+(v.experimental?' · 实验':'')]
+}))
+say('version','种子 '+seed+'　·　设备 '+device.toUpperCase()+'　·　开局筛选排除 '+fmt(excluded)+' 个已见局面。每局前 4 手为固定开局，搜索与收官保护条件相同。'+(rescue?'末手复核预算为 '+fmt(d.finalBudget)+' 次转移，连跳共享。':'')+'所有终局均通过独立规则核对。')
+
+
+const fixtures=challenge?list.flatMap(([k,r])=>r.groups.map((q,i)=>({...q,left:k,right:k+'-old',group:i}))):d.matchups
+const pair=(g,r)=>((g.black===r.left&&g.white===r.right)||(g.white===r.left&&g.black===r.right))&&g.group===(r.group??0)
+for(const [i,r] of fixtures.entries()){
+  const group=challenge?'　组 '+(r.group+1):''
+  const names=label(r.left)+' × '+label(r.right)+group
+  $('match').append(new Option(names,String(i)))
+  const block=node('div');block.className='duel'
+  const head=node('div');head.className='between';head.append(node('h3',names),node('small',record(r)))
+  const bar=node('div');bar.className='bar'
+  for(const n of [r.wins,r.draws,r.losses]){
+    const segment=node('i');segment.style.width=pct(n/r.games);bar.append(segment)
+  }
+  const pairs=node('div');pairs.className='pairs'
+  for(const g of games.filter(x=>pair(x,r))){
+    const b=node('button',g.id+1)
+    b.className=!g.summary.winner?'draw':g.summary.winner===(g.black===r.left?1:2)?'win':'loss'
+    b.title='第 '+(g.id+1)+' 局，黑 '+label(g.black)+'，白 '+label(g.white)
+    b.onclick=()=>{choose(g.id);$('replay').scrollIntoView()}
+    pairs.append(b)
+  }
+  block.append(head,bar,node('small','双停 '+r.passes+' 局　·　达到上限 '+r.limits+' 局'),pairs)
+  $('duels').append(block)
+}
+let id=0,match,at=0,timer=null
+const sx=i=>166+Rules.POINTS[i].x*11.5
+const sy=i=>176+Rules.POINTS[i].y*19.92
+function paint(s,removed=[]){
+  let picture='<svg role="img" aria-label="六角星棋盘" viewBox="0 0 332 352">'
+  const line=(a,b,color,width)=>'<line x1="'+sx(a)+'" y1="'+sy(a)+'" x2="'+sx(b)+'" y2="'+sy(b)+'" stroke="'+color+'" stroke-width="'+width+'"/>'
+  const dot=(i,r,fill,stroke,w=1)=>'<circle cx="'+sx(i)+'" cy="'+sy(i)+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"><title>'+Rules.POINTS[i].name+'</title></circle>'
+  for(const p of Rules.POINTS){
+    if(!p.col)picture+='<text x="5" y="'+(sy(p.id)+3)+'" font-size="9" fill="#637069">'+p.name[0]+'</text>'
+    for(const q of Rules.NEIGHBORS[p.id])if(q>p.id)picture+=line(p.id,q,'#aebeb0',.75)
+  }
+  for(const [i,v] of s.board.entries())picture+=dot(i,v?9.4:3.4,['#efe9d7','#1b3533','#fff'][v],['#a0ac9b','#142925','#6e7d77'][v])
+  const path=s.last?.path||[]
+  for(let j=1;j<path.length;j++)picture+=line(path[j-1],path[j],'#c86729',2.5)
+  if(path.length)picture+=dot(path.at(-1),4.2,'#bd5620','#fff',1.5)
+  for(const i of removed)picture+='<path class="removed" transform="translate('+sx(i)+' '+sy(i)+')" d="M-5 -5 5 5M5 -5 -5 5" stroke="#e34b40" stroke-width="3" stroke-linecap="round"/>'
+  $('board').innerHTML=picture+'</svg>'
+}
+const side=n=>n===1?'黑方':'白方'
+function describe(s){
+  if(!s.last)return '初始局面'
+  const r=s.last
+  return side(r.player)+({place:'落子 ',step:'移动 ',jump:'跳跃 ',pass:'停着'}[r.type]||'')+
+    r.path.map(i=>Rules.POINTS[i].name).join(' → ')+(r.captured.length?'，提 '+r.captured.length+' 子':'')
+}
+function show(turn){
+  at=Math.max(0,Math.min(match.state.turn,turn))
+  const s=match.frames[at],review=s.terminal&&rescue?games[id].settlement:null
+  const v=review?Rules.matchResult(match):Rules.score(s.board)
+  paint(s,review?.removed)
+  $('review').hidden=!review
+  if(review){
+    const note=review.contested?'双方均有必死群，保留原盘':review.removed.length?'红叉标记移除的 '+review.removed.length+' 枚死子':'无移除'
+    say('review','判死前 '+review.before.join(' ∶ ')+'　·　'+note+(review.unknown?'，保留 '+review.unknown+' 个未判定棋群':''))
+  }
+  $('range').value=at
+  say('position','第 '+at+' / '+match.state.turn+' 手')
+  say('status',s.terminal?'终局':at<=4?'固定开局':side(s.toPlay)+'行棋')
+  say('last',describe(s))
+  $('points').innerHTML='<div>黑方<b>'+v.total[1]+'</b></div><small>中立 '+v.neutral+'</small><div>白方<b>'+v.total[2]+'</b></div>'
+  say('capture','累计提子　黑 '+s.captures[1]+'　白 '+s.captures[2])
+  $('first').disabled=$('prev').disabled=at===0
+  $('end').disabled=$('next').disabled=at===match.state.turn
+  const track=$('list')
+  track.querySelector('[aria-current=true]')?.removeAttribute('aria-current')
+  const row=track.children[at]
+  row.setAttribute('aria-current','true')
+  const box=track.getBoundingClientRect(),bounds=row.getBoundingClientRect()
+  if(bounds.bottom>box.bottom||bounds.top<box.top)track.scrollTop+=bounds.top-box.top-50
+}
+function pause(){
+  clearInterval(timer)
+  timer=null
+  say('play','播放')
+}
+function go(turn){pause();show(turn)}
+function choose(n){
+  pause()
+  id=n
+  const g=games[id],r=g.summary
+  const fixture=fixtures.findIndex(x=>pair(g,x))
+  $('match').value=String(fixture)
+  $('game').replaceChildren()
+  for(const item of games.filter(x=>pair(x,fixtures[fixture]))){
+    $('game').append(new Option('第 '+(item.id+1)+' 局　黑 '+label(item.black)+' / 白 '+label(item.white),String(item.id)))
+  }
+  $('game').value=String(id)
+  const replay={format,maxTurns:d.turns,actions:g.actions}
+  match=Rules.restoreMatch(JSON.stringify(replay))
+  $('range').max=match.state.turn
+  $('swing').disabled=!g.audit.maxTake
+  $('mid').disabled=match.state.turn<120
+  say('players','黑 '+label(g.black)+'　·　白 '+label(g.white))
+  say('finish',(r.reason==='passes'?'双方停着':'达到上限')+'　'+(r.winner?side(r.winner)+'胜':'和棋')+'　'+r.blackScore+' ∶ '+r.whiteScore)
+  $('list').replaceChildren()
+  for(const [i,s] of match.frames.entries()){
+    const b=node('button')
+    b.append(node('b',i),node('span',describe(s)),node('span',i>0&&i<=4?'开局':''))
+    b.onclick=()=>go(i)
+    $('list').append(b)
+  }
+  show(4)
+}
+function download(upto){
+  const g=games[id]
+  const text=JSON.stringify({format,maxTurns:d.turns,actions:g.actions.slice(0,match.ends[upto])})
+  const a=node('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}))
+  a.download=d.name+'-'+(id+1)+'-'+upto+'.json';a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+$('match').onchange=()=>choose(games.find(g=>pair(g,fixtures[Number($('match').value)])).id)
+$('game').onchange=()=>choose(Number($('game').value))
+$('range').oninput=()=>go(Number($('range').value))
+$('first').onclick=()=>go(0)
+$('prev').onclick=()=>go(at-1)
+$('next').onclick=()=>go(at+1)
+$('end').onclick=()=>go(match.state.turn)
+$('mid').onclick=()=>go(120)
+$('swap').onclick=()=>choose(id^1)
+$('swing').onclick=()=>go(games[id].audit.maxTakeTurn)
+$('export').onclick=()=>download(match.state.turn)
+$('prefix').onclick=()=>download(at)
+$('play').onclick=()=>{
+  if(timer!==null)return pause()
+  if(at>=match.state.turn)show(0)
+  say('play','暂停')
+  timer=setInterval(()=>{
+    show(at+1)
+    if(at>=match.state.turn)pause()
+  },450)
+}
+if(games.length)choose(0)
+</script>
+</body>
+</html>

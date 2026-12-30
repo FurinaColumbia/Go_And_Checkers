@@ -181,6 +181,9 @@ test('turn limit counts a multi-hop action once and does not cut the chain short
 
 test('deterministic replay, undo a chain as a whole, reject corrupted data', () => {
   let m = newMatch()
+  assert.equal(m.state.maxTurns,160)
+  assert.equal(newMatch({rules:'rescue'}).state.maxTurns,160)
+  assert.equal(createGame().maxTurns,300)
   for (const id of [p('I5'), p('I6'), p('H8'), p('Q1')]) m = advance(m, id)
   const mid = advance(m, go('I5', 'I7'))
   assert.deepEqual(undo(mid), m)

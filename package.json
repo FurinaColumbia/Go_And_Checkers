@@ -6,11 +6,15 @@
   "exports": "./engine/index.js",
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test tests/engine.test.js tests/simulation.test.js tests/ai.test.js tests/recovery.test.js tests/m3-search.test.js tests/m4-search.test.js tests/practice.test.js tests/m5-endings.test.js",
+    "test": "node --test tests/engine.test.js tests/rescue.test.js tests/m6-live-rules.js tests/simulation.test.js tests/ai.test.js tests/recovery.test.js tests/m3-search.test.js tests/m4-search.test.js tests/practice.test.js tests/m5-endings.test.js",
     "test:ai": "node --test tests/ai.test.js tests/recovery.test.js && python -B tests/client_test.py",
     "ai": "node ai/cli.js",
     "bench:ai": "node scripts/benchmark.js",
     "test:ui": "npm run build && node tests/browser.js",
+    "test:m6-ui": "npm run build && node tests/m6-ui.js && node tests/m6-analysis.js && node tests/m6-resign.js && node tests/m6-live-browser.js && node tests/m6-live-browser.js candidates && node tests/m6-monitor.js && node tests/m6-duration.js",
+    "test:settlement": "node tests/m6-settlement.js",
+    "test:closing": "node tests/m6-closing.js",
+    "test:comparison": "node tests/m6-limits.js ai/m6/live-games.json ai/m6/results/league/round-200/manifest.json && node tests/m6-resign-audit.js",
     "simulate": "node scripts/simulate.js"
   },
   "devDependencies": {

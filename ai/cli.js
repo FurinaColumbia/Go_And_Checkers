@@ -97,15 +97,17 @@ async function menu() {
   const rl=createInterface({input:process.stdin,output:process.stdout})
   const ask=async (label,fallback)=> (await rl.question(label+' ['+fallback+'] ')).trim() || fallback
   try {
-    say('\n  吃棋  /  AI 实验室     M1 · M2 · M3\n')
+    say('\n  吃棋  /  AI 实验室     M1 至 M6\n')
     const rows=list()
     rows.forEach((s,i)=>{process.stdout.write('  '+(i+1)+'. ');showStatus(s)})
     say('\n  1  继续任务     2  新建竞技     3  环境测试\n  4  暂停任务     5  生成报告     6  导出棋谱')
-    say((process.env.CHIQI_LAB?'  7  神经网络训练与续训':'  神经网络训练请打开 AI训练.cmd')+'     0  退出\n')
+    say((process.env.CHIQI_LAB
+      ? '  7  M3–M5 旧训练任务\n  8  四档训练与续训       9  四档竞技和固定题诊断'
+      : '  神经网络训练请打开 四档训练.cmd')+'     0  退出\n')
     const action=await ask('选择功能',rows.some(r=>r.status!=='complete')?'1':'2')
     if (action==='0') return
     // Hand the console back to the launcher before Python opens stdin.
-    if (action==='7' && process.env.CHIQI_LAB) { process.exitCode=73; return }
+    if (['7','8','9'].includes(action) && process.env.CHIQI_LAB) { process.exitCode=66+Number(action); return }
     if (!['1','2','3','4','5','6'].includes(action)) throw new Error('功能编号无效')
     const fresh=action==='2'||action==='3'
     let name,config

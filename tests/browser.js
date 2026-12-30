@@ -54,6 +54,18 @@ try {
   await page.goto(pathToFileURL(resolve('吃棋.html')).href)
   assert.equal(await page.locator('.hole').count(),121)
   assert.equal(await text('turn-label'),'黑方行棋')
+  assert.match(await text('turn-num'),/\/ 160/)
+  await click('new')
+  assert.equal(await at('limit').inputValue(),'160')
+  assert.equal(await at('limit-160').getAttribute('aria-pressed'),'true')
+  await click('limit-200')
+  assert.equal(await at('limit').inputValue(),'200')
+  await click('limit-300')
+  assert.equal(await at('limit').inputValue(),'300')
+  await at('limit').fill('150')
+  assert.equal(await at('limit-300').getAttribute('aria-pressed'),'false')
+  await click('limit-160')
+  await ok()
   await snap('opening')
   await click('coords')
   assert.equal(await cell('I5').evaluate(n=>getComputedStyle(n,'::before').content),'"I5"')
@@ -93,6 +105,7 @@ try {
   const [download] = await Promise.all([page.waitForEvent('download'),click('export')])
   const saved = readFileSync(await download.path(),'utf8')
   const replay=restoreMatch(saved)
+  assert.equal(replay.state.maxTurns,160)
   assert.equal(replay.state.turn,5)
   assert.equal(replay.actions.length,6)
   await click('first')
@@ -156,7 +169,8 @@ try {
   assert.equal(await page.locator('.record-row').count(),4)
   console.log('通过　禁止自杀、连跳途中提子停手、撤销提子、手数上限、平局和禁全局重复')
 
-  let m=newMatch()
+  // Exercise import of a pre-change 300-hand record independent of new defaults.
+  let m=newMatch({maxTurns:300,rules:'classic'})
   let seed=42
   while (!m.state.terminal) {
     seed=(Math.imul(seed,1664525)+1013904223)>>>0

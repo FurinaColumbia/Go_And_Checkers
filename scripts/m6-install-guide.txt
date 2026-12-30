@@ -1,0 +1,6 @@
+没有找到可用的 64 位 Python 3.10 到 3.14。
+建议使用 Python 3.13 x64，并在安装时选择加入 PATH。
+Python 下载  https://www.python.org/downloads/windows/
+Node.js 下载  https://nodejs.org/zh-cn/download
+安装好 Python 与 Node.js 后请重新打开“安装人机环境.cmd”。
+仅玩双人版可直接打开“吃棋.html”，无需安装。

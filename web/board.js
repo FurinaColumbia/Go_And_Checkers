@@ -17,10 +17,30 @@ function tracePath(path) {
   return route + path.slice(0,-1).map(i => '<circle cx="' + xy[i][0] + '" cy="' + xy[i][1] + '" r="5.7" stroke="#fff4bf" stroke-width="2" fill="#176355"/>').join('')
 }
 
+// A hint is a separate overlay. It never changes legal targets or commits a move.
+export function drawAdvice(actions) {
+  const ids = (actions ?? []).map(id => ACTIONS[id]).filter(a=>a.to >= 0)
+  const layer = byId('suggestion')
+  if (!ids.length) {
+    layer.replaceChildren()
+    return
+  }
+  const route = ids[0].from >= 0 ? [ids[0].from,...ids.map(a=>a.to)] : [ids[0].to]
+  const ring = (id,r) => '<circle cx="' + xy[id][0] + '" cy="' + xy[id][1] + '" r="' + r +
+    '" fill="none" stroke="#fff8d7" stroke-width="7"/><circle cx="' + xy[id][0] + '" cy="' + xy[id][1] +
+    '" r="' + r + '" fill="none" stroke="#14836a" stroke-width="4"/>'
+  const coords = route.map(i=>xy[i].join(',')).join(' ')
+  const line = (color,width) => '<polyline points="' + coords + '" stroke="' + color + '" stroke-width="' + width +
+    '" fill="none" stroke-dasharray="8 10" stroke-linecap="round" stroke-linejoin="round"/>'
+  layer.innerHTML = (route.length>1 ? line('#fff8d7',8)+line('#14836a',4)+ring(route[0],21) : '') +
+    ids.map(a=>ring(a.to,13)).join('') + ring(route.at(-1),5)
+}
+
 export class Board {
   constructor(choose) {
     drawBoard(byId('wood'))
     const wrap = byId('holes')
+    this.contents = []
     this.nodes = POINTS.map(({ id }) => {
       const b = document.createElement('button')
       b.className = 'hole'
@@ -51,6 +71,12 @@ export class Board {
   }
   render(s, selected, review, result, animate) {
     const seen = new Map()
+    // Reuse the visible frame's groups and labels when toggling analysis.
+    // This keeps the overlays independent of the match timeline and animations.
+    this.groups = seen
+    this.labels = []
+    this.selected = selected
+    this.result = result
     const legal = new Map()
     const inspecting = selected !== null && s.board[selected] !== s.toPlay
     const liberty = new Set()
@@ -100,23 +126,31 @@ export class Board {
         if (!forbidden) contents = stone(s.toPlay,'ghost')
         label += forbidden ? ' · 不可落子' : ' · 空位'
       }
-      if (node.innerHTML !== contents) node.innerHTML = contents
+      if (this.contents[i] !== contents) {
+        node.innerHTML = contents
+        this.contents[i] = contents
+      }
+      this.labels[i] = label
       node.setAttribute('aria-label',label)
       node.title = label
     }
     if (animate && path.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const piece = this.nodes[dest].querySelector('.on-board')
-      const [x1,y1] = xy[path.at(-2)], [x2,y2] = xy[dest]
-      const dx = (x1-x2) * 100 / 41, dy = (y1-y2) * 100 / 41
+      const [x2,y2] = xy[dest]
       const jump = !!s.chain || s.last?.type === 'jump'
       const shift = (x, y) => 'translate(' + x + '%, ' + y + '%)'
+      // Human moves animate a single landing. An AI reply may contain many.
+      const route = path.slice(-(Number.isInteger(animate) ? animate + 1 : 2))
+      const frames = []
+      for (let j=0; j<route.length-1; j++) {
+        const [x,y] = xy[route[j]], [u,v] = xy[route[j+1]]
+        frames.push({transform:shift((x-x2)*100/41,(y-y2)*100/41)})
+        frames.push({transform:shift(((x+u)/2-x2)*100/41,((y+v)/2-y2)*100/41-(jump?36:3))+(jump?' scale(1.15)':'')})
+      }
+      frames.push({transform:'none'})
       piece.classList.remove('arrival')
       piece.parentElement.style.zIndex = '4'
-      const effect = piece.animate([
-        {transform:shift(dx,dy)},
-        {transform:shift(dx/2,dy/2-(jump?36:3)) + (jump?' scale(1.15)':' scale(1.03)')},
-        {transform:'none'}
-      ], {duration:jump?245:155, easing:'ease-in-out'})
+      const effect = piece.animate(frames, {duration:Math.min(1100,(route.length-1)*(jump?245:155)), easing:'ease-in-out'})
       const parent = piece.parentElement
       effect.onfinish = effect.oncancel = () => { parent.style.zIndex = '' }
     }

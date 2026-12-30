@@ -1,10 +1,18 @@
 const paths = {
+  chip: '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/>',
+  sparkle: '<path d="m10 4 2.1 6.9L19 13l-6.9 2.1L10 22l-2.1-6.9L1 13l6.9-2.1L10 4ZM19 2v6m-3-3h6"/>',
+  play: '<path d="m6 4 13 8-13 8z"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="3.6"/>',
+  one: '<path d="m4 5 10 7L4 19zM19 5v14"/>',
+  eye: '<path d="M2 12q10-15 20 0-10 15-20 0"/><circle cx="12" cy="12" r="3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/>',
   coords: '<path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17"/>',
   users: '<circle cx="9" cy="8" r="3.4"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1m0-15a3.3 3.3 0 0 1 0 6.4M18 14a5 5 0 0 1 4 5v1"/>',
   sound: '<path d="M11 4 5.5 9H2.8v6h2.7l5.5 5zM15 8a5.5 5.5 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>',
   mute: '<path d="M11 4 5.5 9H2.8v6h2.7l5.5 5zM16 9l6 6m-6 0 6-6"/>',
   book: '<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  flag: '<path d="M5 21V4m0 0c5-5 9 5 15 0v10c-6 5-10-5-15 0"/>',
   undo: '<path d="M8.5 4 3 9.5 8.5 15M3 9.5h11a6 6 0 1 1 0 12h-3"/>',
   pass: '<path d="m5 5 10 7-10 7zM19 5v14"/>',
   check: '<path d="m4 12 5 5L20 6"/>',
@@ -62,6 +70,7 @@ export function dialog(title, body, confirmText = '知道了', onConfirm, cancel
   })
   pop.showModal()
   pop.scrollTop = 0
+  document.getElementById('dialog-body').scrollTop = 0
 }
 
 let audio

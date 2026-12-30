@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>吃棋 · 160 手与 200 手对照复盘</title>
+<style>
+:root{
+  --ink:#153e35;--quiet:#526a62;--paper:#f8f8f2;--edge:#d1ddd3;--rust:#a64824;--brass:#f5d498;
+  --serif:"Noto Serif SC","STSong","SimSun",serif;--green:#176b55;
+  font:15px/1.55 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p,figure{margin:0}
+body{background:linear-gradient(180deg,#edeee52e,transparent 650px)}
+main{max-width:1170px;margin:auto;padding:0 clamp(14px,3.2vw,36px) 40px}
+h1,h2{font-family:var(--serif);font-weight:650;line-height:1.32}
+h1{font-size:clamp(25px,3.25vw,37px);letter-spacing:.025em;margin-bottom:5px}
+h2{font-size:24px}h3{font-size:16px;font-weight:650}
+p{color:var(--quiet)}
+a{color:var(--green);text-underline-offset:4px;text-decoration-thickness:1px;font-size:14px}
+button,select,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;accent-color:var(--green)}
+button,select{
+  min-height:36px;max-width:100%;min-width:0;border-radius:8px;border:1px solid #bfcec4;
+  background:#ffffff50;padding:5px 11px;font-size:14px;white-space:nowrap
+}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button svg{width:17px;height:17px;flex:none}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover,button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+:focus-visible{outline:3px solid #c27642;outline-offset:2px}
+.row,.brand,.facts,.browse,.paging,.transport,.steps,.rail,.aside,.board-head,.key{display:flex;align-items:center;gap:10px}
+.row,.browse,.transport,.board-head{justify-content:space-between}
+.mast{height:58px;border-bottom:1px solid var(--edge)}
+.brand{letter-spacing:.1em;font-size:17px}
+.brand svg{width:27px;height:32px;color:var(--rust)}
+.brand span{font-size:14px;color:var(--quiet);border-left:1px solid #c0ccc2;padding-left:14px;margin-left:3px}
+.headline{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:21px 0 20px}
+.headline p{font-size:14px}
+.facts{gap:0;flex:none}
+.facts div{display:grid;gap:2px;padding:0 clamp(14px,2.1vw,24px);border-left:1px solid var(--edge);color:var(--quiet);font-size:13px}
+.facts div:last-child{padding-right:0}
+.facts b{font-size:26px;line-height:1.27;color:var(--ink);font-weight:650}
+.facts div:first-child b{color:var(--rust)}
+.facts small{font-size:14px;font-weight:500;margin-left:4px}
+#viewer{scroll-margin-top:8px;background:#fffefa;border:1px solid #c2d2c6;border-radius:18px;box-shadow:0 5px 24px #142c2610;overflow:hidden}
+.browse{padding:13px 18px;gap:9px}
+.paging{gap:6px;min-width:0}
+.paging button{width:36px;padding:0;flex:none}
+#pair{font-weight:600;width:285px}
+.aside{gap:8px}
+#swap{white-space:nowrap}
+#zoom{display:none}
+.stage{background:radial-gradient(ellipse at 45% 42%,#255949,#113d35 71%,#10342f);color:#fff6db}
+.stage p{color:#cfe1d5}
+.stage button{background:#f4fef109;border-color:#e2f9e53d;color:#f3f2e5;font-size:13px;min-height:34px;padding:4px 10px}
+.stage button:focus-visible{outline-color:var(--brass)}
+.stage button:not(:disabled):hover,.stage button[aria-pressed=true]{background:#f4ce951e;border-color:#f1d28f91;color:#ffdea0}
+.transport{padding:11px 18px;border-bottom:1px solid #e7ffdd27;gap:14px}
+.steps{gap:5px}
+.steps .square{padding:0;width:34px}
+#play{background:var(--brass);color:#173e33;border-color:var(--brass);min-width:74px;font-weight:650}
+#play:hover{background:#ffe6b9}
+.rail{flex:1;min-width:100px;gap:10px}
+#ply{flex:1;min-width:0;margin:0;height:27px;accent-color:var(--brass);touch-action:pan-y}
+#turn{flex:none;min-width:74px;color:var(--brass);font-weight:600;text-align:right}
+.boards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.boards article{min-width:0;padding:14px clamp(15px,2.1vw,25px) 10px;text-align:center}
+.boards article:first-child{border-right:1px solid #daecce3b}
+.board-head{gap:6px}
+.board-head h2{font:650 22px/1.2 "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--brass)}
+.board-head h2 small{font-size:13px;font-weight:500}
+.outcome{font-size:14px;font-weight:500}
+.board-head button{min-height:31px;padding:3px 8px}
+.field{position:relative}
+.field svg{display:block;width:100%;height:clamp(270px,40svh,414px);margin:2px auto}
+.clock,.score{position:absolute;top:11px;display:flex;flex-direction:column;font-size:13px;color:#d4e4d7}
+.clock{left:0;text-align:left}
+.score{right:0;text-align:right}
+.score b,.clock b{font-weight:600;color:#faf4de;font-size:16px}
+.score .counted{color:var(--brass)}
+.move{font-size:14px;min-height:22px;overflow-wrap:anywhere}
+.reason{font-size:13px;min-height:21px;color:#c3daca}
+.reason.emphasis{color:#ffda93}
+.guide{border-top:1px solid #fff2;min-height:47px;padding:8px 18px;gap:12px;flex-wrap:wrap}
+.key{font-size:13px;color:#d3e1d6;gap:14px;flex-wrap:wrap}
+.key span,.key b{display:inline-flex;align-items:center;gap:5px;font-weight:400}
+.key i{display:inline-block;width:10px;height:10px;background:#f68740;border-radius:50%;box-shadow:0 0 0 1px #fcf7e6}
+.key b{font:700 20px/1 Arial;color:#ff8064}
+#diff{font-size:13px;min-height:30px;gap:7px}
+#diff::before{content:'';width:11px;height:11px;border:2px solid #70e8d9;border-radius:50%}
+.different,.marker,.cross{pointer-events:none}
+.different{opacity:0}
+.hilite .different{opacity:1}
+.hilite .stone-equal{opacity:.57}
+.chart{padding:14px 22px 12px}
+.chart .row{gap:4px 12px;flex-wrap:wrap;font-size:14px}
+.chart h3 small{font-size:12px;font-weight:400;color:var(--quiet);margin-left:7px}
+.legend{display:flex;gap:18px;color:var(--quiet);font-size:13px}
+.legend span{white-space:nowrap}
+.legend span::before{content:'';display:inline-block;width:18px;height:3px;vertical-align:4px;margin-right:6px;background:var(--rust)}
+.legend span+span::before{background:var(--green)}
+#trend{display:block;position:relative;height:92px;cursor:crosshair;margin:6px 20px 0 33px}
+#trend svg{width:100%;height:100%;display:block;overflow:visible}
+#trend span{position:absolute;font-size:11px;color:var(--quiet);white-space:nowrap;pointer-events:none}
+#trend .black{right:calc(100% + 7px);top:0}
+#trend .white{right:calc(100% + 7px);bottom:0}
+#trend .tick{bottom:-18px;transform:translateX(-50%)}
+#pairNote{border-top:1px solid var(--edge);margin-top:25px;padding-top:10px;font-size:14px}
+#statistics{padding-top:30px;scroll-margin-top:2px}
+#statistics a{white-space:nowrap}
+.explainer{margin:12px 0 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.explainer div{padding:15px 18px;border-left:3px solid var(--green);background:#eaf0e8;border-radius:0 9px 9px 0}
+.explainer div:first-child{background:#f9eddb;border-left-color:var(--rust)}
+.explainer p{font-size:14px;margin-top:3px}
+.explainer button{margin-top:10px;font-size:13px;min-height:32px}
+.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+caption{font-size:17px;margin:0 0 8px;font-weight:650;text-align:left}
+th,td{padding:8px 10px;border-bottom:1px solid var(--edge)}
+th:first-child{text-align:left}
+th{font-weight:550}
+thead{background:#e5eee6}
+thead th:nth-child(2){color:var(--rust)}
+thead th:nth-child(3){color:var(--green)}
+td small{font-size:12px;color:var(--quiet);margin-left:7px;white-space:nowrap}
+td small:empty{display:none}
+.method{font-size:14px;margin:13px 0}
+details{margin:22px 0 0;padding:13px 0;border-block:1px solid var(--edge)}
+summary{cursor:pointer;font-weight:600}
+details table{margin-top:14px}
+details p,footer,footer a{font-size:13px}
+#origin{overflow-wrap:anywhere}
+footer{padding-top:15px;color:var(--quiet)}
+@media(max-width:980px){
+  .headline{flex-wrap:wrap;gap:12px;padding:15px 0}
+  .facts div:first-child{padding-left:0;border:0}
+  .facts div{display:flex;gap:9px;align-items:baseline}
+  .facts b{font-size:21px}
+  .comparison{grid-template-columns:1fr;gap:20px}
+  .field svg{height:clamp(256px,36vw,345px)}
+  .guide{gap:7px}
+  .key{gap:11px}
+}
+@media(max-width:780px){
+  .mast{height:47px}
+  .browse{flex-wrap:wrap;padding:10px 12px}
+  .paging,.aside{width:100%}
+  #pair,.aside select{flex:1}
+  #zoom{display:inline-flex}
+  #viewer.large .boards{grid-template-columns:1fr}
+  #viewer.large article:first-child{border-right:none;border-bottom:1px solid #fff3}
+  #viewer.large .field svg{height:auto;max-height:460px}
+  .transport{flex-wrap:wrap;padding:9px 12px;gap:5px 10px}
+  .steps.seek{width:100%}
+  .steps.seek button{flex:auto}
+  .boards article{padding:11px 10px}
+  .board-head{flex-wrap:wrap}
+  .outcome{order:2;width:100%;font-size:13px}
+  .field{display:grid;grid-template-columns:1fr 1fr}
+  .clock,.score{position:static;font-size:12px}
+  .clock b,.score b{font-size:13px}
+  .field svg{grid-column:1/-1;width:100%;height:auto;margin:4px auto}
+  .move,.reason,.key,#pairNote{font-size:13px}
+  .guide{padding:9px 12px}
+  .chart{padding:12px}
+  .explainer{grid-template-columns:1fr;gap:10px}
+}
+@media(max-width:550px){
+  main{padding:0 9px 26px}
+  .brand{font-size:15px;gap:7px;letter-spacing:.03em}
+  .brand svg{width:22px}
+  .brand span{font-size:12px;padding-left:9px}
+  .mast a{font-size:12px}
+  .headline{padding:12px 4px}
+  .headline p{font-size:13px}
+  .facts{width:100%;justify-content:space-between}
+  .facts div{padding:0 9px;display:grid;gap:0;font-size:12px}
+  .facts small{margin-left:2px;font-size:12px}
+  .facts b{font-size:20px}
+  .facts div:last-child{padding-right:0}
+  .browse,.transport{padding:8px;gap:6px}
+  .aside,.paging,.rail{gap:5px}
+  .browse button,.browse select,.stage button{font-size:12px;padding:4px 7px;min-height:34px}
+  .paging button{width:32px}
+  .steps .square{width:30px;padding:0}
+  #play{min-width:57px;gap:4px}
+  #turn{min-width:61px;font-size:13px}
+  .boards article{padding:9px 6px}
+  .board-head h2{font-size:19px}
+  .board-head h2 small{font-size:12px}
+  .board-head button{min-height:32px;padding:4px;gap:2px;border-color:transparent;background:none}
+  .board-head button svg{height:15px;width:15px}
+  .clock,.score{font-size:11px}
+  .clock b,.score b{font-size:12px}
+  .move,.reason,.outcome{font-size:12px}
+  .outcome{min-height:20px}
+  .guide{padding:8px 9px;gap:6px}
+  .key{font-size:12px;gap:9px}
+  #diff{width:100%}
+  .chart{padding:10px}
+  #trend{height:70px;margin-left:27px}
+  .legend{font-size:12px;gap:12px}
+  .legend span::before{width:14px}
+  #statistics{padding:24px 4px 0}
+  h2{font-size:21px}
+  .explainer div{padding:11px 13px}
+  .explainer p,.method{font-size:13px}
+  table{font-size:13px}
+  td,th{padding:7px 4px}
+  td small{display:block;margin:0}
+  .comparison th:first-child{width:37%}
+  footer{gap:8px}
+}
+@media(max-width:360px){
+  h1{font-size:22px}
+  .board-head h2 small{font-size:11px}
+  .board-head button svg{display:none}
+  .boards article{padding-inline:5px}
+  .steps.seek button{padding:3px}
+  .facts div{font-size:11px}
+  .facts b{font-size:18px}
+  .clock b,.score b{font-size:11px}
+  .legend{font-size:11px;gap:9px}
+  #statistics a,.comparison table{font-size:12px}
+  #statistics h2{font-size:19px}
+}
+</style>
+</head>
+<body>
+<main id="top">
+<header class="mast row">
+  <div class="brand">
+    <svg viewBox="0 0 36 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 2 34 29H2ZM18 38 2 11H34Z"/><circle cx="18" cy="20" r="4"/></svg>
+    <b>吃棋</b><span>M6-01 · 判死计分</span>
+  </div>
+  <a href="#statistics">查看 96 局统计 ↓</a>
+</header>
+<div class="headline">
+  <div><h1>160 手与 200 手对照复盘</h1><p>四档候选实战。4 个开局 × 6 对模型 × 2 种执色，每种上限各 48 局。</p></div>
+  <div class="facts">
+    <div>结果不同<b id="different"></b></div>
+    <div>前 50 手走法不同<b id="early"></b></div>
+    <div>平均少下<b id="saved"></b></div>
+  </div>
+</div>
+<section id="viewer" aria-label="同开局、同执色的两局棋">
+  <div class="browse">
+    <div class="paging">
+      <button id="priorPair" aria-label="上一个配对" title="上一个配对"></button>
+      <select id="pair" aria-label="选择配对"></select>
+      <button id="nextPair" aria-label="下一个配对" title="下一个配对"></button>
+    </div>
+    <div class="aside">
+      <select id="filter" aria-label="筛选配对"></select>
+      <button id="swap" title="查看同一开局、双方交换黑白的配对">交换执色</button>
+      <button id="zoom" aria-pressed="false">放大棋盘</button>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="transport">
+      <div class="steps">
+        <button class="square" id="prev" aria-label="上一手" title="上一手"></button>
+        <button id="play"></button>
+        <button class="square" id="next" aria-label="下一手" title="下一手"></button>
+      </div>
+      <div class="rail">
+        <input type="range" min="0" max="200" value="160" id="ply" aria-label="两局共同回看手数">
+        <output id="turn" for="ply"></output>
+      </div>
+      <div class="steps seek">
+        <button id="opening">开局</button>
+        <button id="first">首次分歧</button>
+        <button id="cut">第 160 手</button>
+        <button id="end">看终局</button>
+      </div>
+    </div>
+    <div class="boards" id="boards"></div>
+    <div class="guide row">
+      <div class="key"><span><i></i>本手落点</span><span><b>×</b>结算死子</span><span id="held">短局结束后停在终局</span></div>
+      <button id="diff" aria-pressed="false"></button>
+    </div>
+  </div>
+  <div class="chart">
+    <div class="row">
+      <h3>原盘分差<small>判死前，黑减白 · 点击图线跳转</small></h3>
+      <div class="legend"><span id="line160"></span><span id="line200"></span></div>
+    </div>
+    <figure id="trend" aria-label="每手原盘面积分，黑方减白方。点击图线可跳到对应手数。"></figure>
+    <p id="pairNote"></p>
+  </div>
+</section>
+<section id="statistics">
+  <div class="row"><h2>少下 40 手有何影响？</h2><a href="#viewer">回看棋盘 ↑</a></div>
+  <div class="explainer">
+    <div><h3>从开局就按不同上限下棋</h3><p id="actual"></p><button id="showChanged">看结果不同的配对 ↑</button></div>
+    <div><h3>把 200 手组的棋谱提前结算</h3><p id="recount"></p><button id="showCut">看提前结算会改判的配对 ↑</button></div>
+  </div>
+  <div class="comparison">
+    <table><caption>对局与结算</caption><thead><tr><th scope="col">每组 48 局</th><th scope="col">160 手</th><th scope="col">200 手</th></tr></thead><tbody id="outcomes"></tbody></table>
+    <table><caption>每局实际结束前的 20 手</caption><thead><tr><th scope="col">末段走法</th><th scope="col">160 手</th><th scope="col">200 手</th></tr></thead><tbody id="motion"></tbody></table>
+  </div>
+  <p class="method">挪棋包括走一步、跳跃和连跳，整段连跳计一手。折返指同一方隔着对手一手，把上次移动的棋子移回出发点。折返占末段全部手数的比例，比分不变只在挪棋中统计。单手前后原盘分数相同，棋群的气仍可能改变。</p>
+  <p class="method">空位和分差均按判死前的原盘计算。达到上限或双方连续停着后，检查仅剩一气的棋群。即使守方先走一整手也无法避免下一手被整组提走，才会移除并重新计分。双方都有必死群或判定不明时保留相关棋子。认输不增加手数，胜负以认输为准。</p>
+  <details>
+    <summary>四档候选的胜负与测试条件</summary>
+    <table><thead><tr><th scope="col">候选模型</th><th scope="col">160 手 · 胜 / 平 / 负</th><th scope="col">200 手 · 胜 / 平 / 负</th></tr></thead><tbody id="models"></tbody></table>
+    <p class="method" id="conditions"></p>
+    <p id="origin"></p>
+  </details>
+  <p class="method">这 96 局只用了 4 个不同开局，同一开局下的对局彼此相关。样本较小，不能据此推断各档棋力或两种上限的长期胜率。</p>
+</section>
+<footer class="row"><span>吃棋 · 离线复盘</span><a href="#top">返回顶部 ↑</a></footer>
+<noscript>需要启用 JavaScript 才能回看棋谱。页面无需联网。</noscript>
+</main>
+<script>/*RULES*/</script>
+<script>
+const data=/*DATA*/null
+const $=id=>document.getElementById(id)
+const say=(id,text)=>$(id).textContent=text
+const color=['空位','黑','白']
+const outcome=['平局','黑胜','白胜']
+const pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—'
+const pad=n=>String(n).padStart(2,'0')
+const moveNames={place:'落子',step:'移动',jump:'跳跃',pass:'停着'}
+const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="'+d+'"/></svg>'
+const prev=icon('M15 5 8 12l7 7'), next=icon('m9 5 7 7-7 7')
+const download=icon('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5')
+$('priorPair').innerHTML=$('prev').innerHTML=prev
+$('nextPair').innerHTML=$('next').innerHTML=next
+const x=i=>(172+Rules.POINTS[i].x*12.4).toFixed(2)
+const y=i=>(194+Rules.POINTS[i].y*12.4*Math.sqrt(3)).toFixed(2)
+const xy=i=>x(i)+','+y(i)
+const corners=[0,18,22,64,110,106,120,102,98,56,10,14].map(xy).join(' ')
+const grid=Rules.POINTS.flatMap(p=>Rules.NEIGHBORS[p.id].filter(j=>j>p.id).map(j=>'M'+xy(p.id)+'L'+xy(j))).join('')
+const radial=(id,a,b,c)=>'<radialGradient id="'+id+'" cx="35%" cy="28%" r="74%"><stop stop-color="'+a+'"/><stop stop-color="'+b+'" offset=".52"/><stop stop-color="'+c+'" offset="1"/></radialGradient>'
+const ring=(points,color,width)=>'<polygon points="'+points+'" fill="'+color+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round"/>'
+function boardSVG(k) {
+  const wood='url(#wood'+k+')'
+  const defs='<defs>'+radial('black'+k,'#5c6663','#222b2b','#070e10')+radial('white'+k,'#fffef7','#f8f3e8','#d9cdb7')+
+    radial('well'+k,'#c18a4f','#e5af6f','#ffdf9d')+'<linearGradient id="wood'+k+'" x2="75%" y2="100%">'+
+    '<stop stop-color="#ffe3a4"/><stop offset=".45" stop-color="#efc588"/><stop offset="1" stop-color="#d69b59"/></linearGradient></defs>'
+  return '<svg id="board'+k+'" viewBox="0 0 344 391" role="img">'+defs+
+    '<g transform="translate(0 4)">'+ring(corners,'#693c20',34)+'</g>'+ring(corners,'#da9450',34)+
+    ring(corners,'#ffdf9c',30)+ring(corners,'#aa652e',25)+ring(corners,wood,22)+
+    '<path d="'+grid+'" stroke="#76451e" stroke-width=".95" stroke-opacity=".68"/>'+
+    Rules.POINTS.map(p=>'<circle class="point" data-point="'+p.id+'" cx="'+x(p.id)+'" cy="'+y(p.id)+'"><title></title></circle>').join('')+
+    '<g class="markers"></g></svg>'
+}
+function createBoard(k) {
+  const article=document.createElement('article')
+  article.id='game'+k
+  article.innerHTML='<div class="board-head"><h2>'+k+' <small>手上限</small></h2><div class="outcome"></div>'+
+    '<button id="export'+k+'" aria-label="导出 '+k+' 手局完整棋谱" title="导出完整棋谱，可导入吃棋">'+download+'导出</button></div>'+
+    '<div class="field"><div class="clock"><b></b><span></span></div><div class="score"><b></b><span></span></div>'+boardSVG(k)+'</div>'+
+    '<div class="move"></div><div class="reason"></div>'
+  $('boards').append(article)
+  $('export'+k).onclick=()=>save(k)
+  const find=sel=>article.querySelector(sel)
+  return {k,svg:$('board'+k),cells:Array.from(article.querySelectorAll('.point')),marks:find('.markers'),
+    outcome:find('.outcome'),clock:find('.clock b'),space:find('.clock span'),score:find('.score b'),kind:find('.score span'),
+    move:find('.move'),reason:find('.reason')}
+}
+const views=[createBoard(160),createBoard(200)]
+function stoneMarks(s,different,removed) {
+  const path=s.last?.path??[]
+  let marks=different.map(i=>'<circle class="different" cx="'+x(i)+'" cy="'+y(i)+'" r="11.25" fill="none" stroke="#007e74" stroke-width="2.2"/>').join('')
+  if(path.length>1) {
+    const points=path.map(xy).join(' ')
+    marks+='<g class="marker" fill="none" stroke-linecap="round" stroke-linejoin="round">'+
+      '<polyline points="'+points+'" stroke="#fff4ca" stroke-width="4.2"/>'+
+      '<polyline points="'+points+'" stroke="#bf4d1c" stroke-width="2"/></g>'
+  }
+  if(path.length)marks+='<circle class="marker" cx="'+x(path.at(-1))+'" cy="'+y(path.at(-1))+'" r="3.6" fill="#df5b1b" stroke="#fff6cf" stroke-width="1.4"/>'
+  for(const i of removed)marks+='<g class="cross" transform="translate('+xy(i)+')" stroke-linecap="round">'+
+    '<path d="M-5 -5 5 5M-5 5 5-5" stroke="#fff9e2" stroke-width="4.6"/><path d="M-5 -5 5 5M-5 5 5-5" stroke="#d32a1d" stroke-width="3.2"/></g>'
+  return marks
+}
+
+let selected,list,live,timer=null
+const turn=()=>Number($('ply').value)
+const max=()=>Number($('ply').max)
+const standing=q=>q.winner?color[q.winner]+'领先 '+q.margin+' 分':'平分'
+function draw(v,game,s,different) {
+  const {k}=v, ended=!!s.terminal, final=ended&&!game.match.resigned, raw=game.scores[s.turn]
+  const area=final?game.result:raw
+  const removed=new Set(final?area.detail.remove:[])
+  const gaps=new Set(different)
+  v.clock.textContent=(s.turn===turn()?'第 ':'停在 ')+s.turn+' 手'
+  v.space.textContent='空位 '+(Rules.SIZE-raw.stones[1]-raw.stones[2])
+  v.score.textContent='黑 '+area.total[1]+' ∶ '+area.total[2]+' 白'
+  v.kind.textContent=final?'结算面积分':ended?'认输时原盘':'原盘面积分'
+  v.kind.classList.toggle('counted',ended)
+  v.svg.setAttribute('aria-label',k+' 手局，第 '+s.turn+' 手，'+v.score.textContent)
+  const fills=['well','black','white']
+  for(const [i,c] of s.board.entries()) {
+    const node=v.cells[i]
+    if(node.dataset.side!==String(c)) {
+      node.dataset.side=String(c)
+      node.setAttribute('r',c?10.45:6.8)
+      node.setAttribute('fill','url(#'+fills[c]+k+')')
+      node.setAttribute('stroke',['#ac743b','#0a1716','#b69b72'][c])
+      node.setAttribute('stroke-width',c?'.9':'.75')
+    }
+    const title=Rules.POINTS[i].name+' · '+color[c]+(removed.has(i)?' · 结算死子':'')+(gaps.has(i)?' · 两局不同':'')
+    if(node.firstChild.textContent!==title)node.firstChild.textContent=title
+    node.classList.toggle('stone-equal',gaps.size>0&&!gaps.has(i))
+  }
+  v.marks.innerHTML=stoneMarks(s,different,removed)
+  const m=s.last
+  let description='空盘，黑方先行'
+  if(m) {
+    const path=m.path.map(i=>Rules.POINTS[i].name).join(' → ')
+    const prev=game.match.frames[s.turn-2]?.last?.path
+    const back=prev?.length>1&&m.path.length>1&&prev[0]===m.path.at(-1)&&prev.at(-1)===m.path[0]
+    const type=m.path.length>2?'连跳':moveNames[m.type]
+    description=color[m.player]+type+(path?' '+path:'')+(back?' · 折返':'')+(m.captured.length?' · 提 '+m.captured.length+' 子':'')
+  }
+  v.move.textContent=description
+  v.reason.classList.toggle('emphasis',removed.size>0||ended&&!final)
+  if(removed.size) {
+    v.reason.textContent='原盘 '+raw.total[1]+' ∶ '+raw.total[2]+'，移除'+color[s.board[area.detail.remove[0]]]+' '+removed.size+' 子'+
+      (game.verdictChanged?'，'+outcome[raw.winner]+'改为'+outcome[area.winner]:'')
+  } else if(ended&&!final) {
+    const a=game.match.assessment
+    v.reason.textContent=color[game.match.resigned]+'方认输'+(a?' · 网络值 '+a.value.toFixed(3)+' · 搜索值 '+a.chosen.toFixed(3):'')
+  } else if(final) {
+    v.reason.textContent=(s.terminal==='limit'?'达到上限':'双方停着')+(area.detail.contested?' · 双方均有必死群，保留原盘':' · 未移除死子')
+  } else v.reason.textContent=standing(raw)+' · 黑提 '+s.captures[1]+' 子，白提 '+s.captures[2]+' 子'
+  say('line'+k,k+' 手 · '+standing(raw))
+}
+
+// Use one horizontal scale. A shorter line ends at its actual final hand.
+const chartX=t=>1000*(Math.max(4,t)-4)/(max()-4)
+function plot() {
+  const values=live.map(g=>g.scores.slice(4).map(r=>r.total[1]-r.total[2]))
+  const peak=Math.max(10,10*Math.ceil(Math.max(...values.flat().map(Math.abs))/10))
+  const path=points=>points.map((v,i)=>chartX(i+4).toFixed(2)+','+(-45*v/peak).toFixed(2)).join(' ')
+  let svg='<svg viewBox="0 -50 1000 100" preserveAspectRatio="none" aria-hidden="true">'+
+    '<path d="M0 0H1000" stroke="#96aea1" stroke-width="1" vector-effect="non-scaling-stroke"/>'
+  let labels='<span class="black">+'+peak+'</span><span class="white">−'+peak+'</span>'
+  for(const t of [...new Set([4,50,100,160,max()])]) {
+    if(t>max() || t!==max() && max()-t<12)continue
+    const p=chartX(t)
+    labels+='<span class="tick" style="left:'+p/10+'%">'+t+'</span>'
+    svg+='<path d="M'+p+' -49v98" stroke="#ccd7cd" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>'
+  }
+  for(const [i,line] of values.entries())svg+='<polyline points="'+path(line)+'" fill="none" stroke="'+(i?'#176b55':'#a64824')+
+    '" vector-effect="non-scaling-stroke" stroke-width="2.15" stroke-linejoin="round"/>'
+  $('trend').innerHTML=svg+'<path id="cursor" d="M0 -50V50" stroke="#142e27" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>'+labels
+}
+function go(t) {
+  const at=Math.min(max(),Math.max(0,t))
+  $('ply').value=at
+  say('turn','第 '+at+' 手')
+  $('ply').setAttribute('aria-valuetext','第 '+at+' 手，最长 '+max()+' 手')
+  const states=live.map(g=>g.match.frames[Math.min(at,g.match.state.turn)])
+  const different=[]
+  for(let i=0;i<Rules.SIZE;i++)if(states[0].board[i]!==states[1].board[i])different.push(i)
+  views.forEach((v,i)=>draw(v,live[i],states[i],different))
+  $('cursor').setAttribute('transform','translate('+chartX(at)+' 0)')
+  $('cursor').setAttribute('visibility',at<4?'hidden':'visible')
+  $('prev').disabled=at===0
+  $('next').disabled=$('end').disabled=at===max()
+  $('cut').disabled=max()<160
+  const held=live.find(g=>g.match.state.turn<at)
+  say('held',held?held.record.maxTurns+' 手局停在第 '+held.turns+' 手':'差异按原盘棋位比较')
+  say('diff',($('viewer').classList.contains('hilite')?'隐藏':'标出')+' '+different.length+' 处差异')
+  if(at===max())pause()
+}
+function pause() {
+  if(timer!==null)clearInterval(timer)
+  timer=null
+  $('play').innerHTML=icon('M7 4v16l12-8Z')+'播放'
+}
+function seek(t){pause();go(t)}
+const filters=[
+  ['all','全部配对',()=>true],
+  ['winner','结果不同',p=>p.changed],
+  ['cut','原谱提前结算改判',p=>p.cut && p.cut.winner!==p.games[1].winner],
+  ['dead','判死改分',p=>p.games.some(g=>g.adjusted)],
+  ['verdict','判死改变结果',p=>p.games.some(g=>g.verdictChanged)],
+  ['back','末段折返',p=>p.games.some(g=>g.last.back)],
+  ['resign','认输',p=>p.games.some(g=>g.reason==='resign')]
+]
+for(const [key,name,test] of filters) {
+  const size=data.pairs.filter(test).length
+  const option=new Option(name+' · '+size+' 对',key)
+  option.disabled=size===0
+  $('filter').append(option)
+}
+function choose(pair,t) {
+  selected=pair
+  $('pair').value=String(pair.number)
+  $('first').disabled=!pair.first
+  $('first').title=pair.first?'跳到第 '+pair.first+' 手':'共同手数内走法相同'
+  live=pair.games.map((g,i)=>{
+    const match=Rules.restoreMatch(JSON.stringify(g.record))
+    const scores=match.frames.map(s=>Rules.score(s.board))
+    const result=Rules.matchResult(match)
+    views[i].outcome.textContent='最终'+outcome[result.winner]+(match.resigned?' · 认输':result.margin?' '+result.margin+' 分':'')
+    return {...g,match,scores,result}
+  })
+  $('ply').max=Math.max(...pair.games.map(g=>g.turns))
+  plot()
+  const moments=pair.games.map(g=>g.record.maxTurns+' 手局挪棋 '+g.last.motion+' 手、折返 '+g.last.back+' 次')
+  let note='开局 '+pair.opening+' 的前 4 手为 '+pair.games[0].record.actions.slice(0,4).map(i=>Rules.POINTS[i].name).join('、')+'。'+
+    (pair.first?'第 '+pair.first+' 手首次出现不同走法。':'共同手数内走法相同。')+
+    '两局各自的最后 20 手，'+moments.join('，')+'。'
+  if(pair.cut) {
+    const q=pair.cut
+    note+='若将 200 手局原谱截到第 160 手，'+(q.removed?'判死移除 '+q.removed+' 子后':'按判死规则')+
+      '试算为黑 '+q.black+' ∶ '+q.white+' 白，'+outcome[q.winner]+'。这局实际下到第 '+pair.games[1].turns+' 手，'+outcome[pair.games[1].winner]+'。'
+  }
+  say('pairNote',note)
+  if(t===undefined) {
+    const filter=$('filter').value
+    if(filter==='back')t=Math.min(...pair.games.map(g=>g.last.firstBack??Infinity))
+    else if(filter==='dead'||filter==='verdict'||filter==='resign')t=max()
+    else t=160
+  }
+  seek(t)
+}
+function filter(key,preferred,t) {
+  $('filter').value=key
+  const test=filters.find(v=>v[0]===key)[2]
+  list=data.pairs.filter(test)
+  $('pair').replaceChildren()
+  let group
+  for(const p of list) {
+    if(group?.label!=='开局 '+p.opening) {
+      group=document.createElement('optgroup')
+      group.label='开局 '+p.opening
+      $('pair').append(group)
+    }
+    group.append(new Option('第 '+pad(p.number)+' 对 · 黑 '+p.black+' / 白 '+p.white,p.number))
+  }
+  $('nextPair').disabled=$('priorPair').disabled=list.length<2
+  choose(list.includes(preferred)?preferred:list[0],t)
+}
+function flip(step) {
+  const index=(list.indexOf(selected)+step+list.length)%list.length
+  choose(list[index],$('filter').value==='back'?undefined:turn())
+}
+function save(limit) {
+  pause()
+  const g=live.find(g=>g.record.maxTurns===limit)
+  const link=document.createElement('a')
+  const url=URL.createObjectURL(new Blob([JSON.stringify(g.record)],{type:'application/json'}))
+  link.download='吃棋-对照'+pad(selected.number)+'-'+limit+'手-黑'+selected.black+'-白'+selected.white+'.json'
+  link.href=url
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1500)
+}
+$('filter').onchange=()=>filter($('filter').value)
+$('pair').onchange=()=>choose(data.pairs[Number($('pair').value)-1],$('filter').value==='back'?undefined:turn())
+$('priorPair').onclick=()=>flip(-1)
+$('nextPair').onclick=()=>flip(1)
+$('swap').onclick=()=>{
+  const other=data.pairs[(selected.number-1)^1]
+  if(list.includes(other))choose(other,turn())
+  else filter('all',other,turn())
+}
+$('diff').onclick=()=>{
+  const enabled=$('viewer').classList.toggle('hilite')
+  $('diff').setAttribute('aria-pressed',enabled)
+  go(turn())
+}
+$('zoom').onclick=()=>{
+  const expanded=$('viewer').classList.toggle('large')
+  $('zoom').setAttribute('aria-pressed',expanded)
+  say('zoom',expanded?'并排查看':'放大棋盘')
+}
+$('prev').onclick=()=>seek(turn()-1)
+$('next').onclick=()=>seek(turn()+1)
+$('opening').onclick=()=>seek(0)
+$('first').onclick=()=>seek(selected.first)
+$('cut').onclick=()=>seek(160)
+$('end').onclick=()=>seek(max())
+$('ply').oninput=()=>seek(turn())
+$('trend').onclick=e=>{
+  const box=e.currentTarget.getBoundingClientRect()
+  seek(Math.round(4+(max()-4)*(e.clientX-box.left)/box.width))
+}
+$('play').onclick=()=>{
+  if(timer!==null)return pause()
+  if(turn()===max())go(0)
+  $('play').innerHTML=icon('M8 5v14m8-14v14')+'暂停'
+  timer=setInterval(()=>go(turn()+1),540)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+
+function stats() {
+  const [a,b]=data.batches, c=data.compare
+  const count=(n,total)=>n+'<small>/ '+total+' 对</small>'
+  $('different').innerHTML=count(c.changed,48)
+  $('early').innerHTML=count(c.early,48)
+  $('saved').innerHTML=Number(((b.turns-a.turns)/48).toFixed(1))+'<small>手</small>'
+  say('actual','48 对实战中，'+c.changed+' 对结果不同，其中 '+c.flipped+' 对胜负互换。模型能看到剩余手数，'+
+    c.early+' 对在前 50 手就下出了不同走法。')
+  say('recount','200 手组中有 '+c.active+' 局至少下到第 161 手。改在第 160 手判死结算，'+
+    c.cutChanged+' 局结果会改变，其中 '+c.cutFlipped+' 局是当时落后的一方最终翻盘。')
+  for(const [button,key,n] of [['showChanged','winner',c.changed],['showCut','cut',c.cutChanged]]) {
+    $(button).disabled=!n
+    $(button).onclick=()=>{filter(key);$('viewer').scrollIntoView({block:'start'})}
+  }
+  function row(id,label,fmt) {
+    const tr=document.createElement('tr')
+    const th=document.createElement('th')
+    th.scope='row';th.textContent=label;tr.append(th)
+    for(const batch of data.batches) {
+      const td=document.createElement('td')
+      const [value,note]=fmt(batch)
+      td.append(document.createTextNode(value))
+      if(note) {
+        const small=document.createElement('small')
+        small.textContent=note;td.append(small)
+      }
+      tr.append(td)
+    }
+    $(id).append(tr)
+  }
+  const fraction=(n,d)=>[n+' / '+d,pct(n,d)]
+  row('outcomes','平均手数',s=>[(s.turns/48).toFixed(1)])
+  row('outcomes','终局平均空位',s=>[(s.open/48).toFixed(2)])
+  row('outcomes','空位 ≤ 12',s=>fraction(s.dense,48))
+  row('outcomes','黑胜 / 白胜 / 平',s=>[[s.wins[1],s.wins[2],s.wins[0]].join(' / ')])
+  row('outcomes','上限/双停/认输',s=>[[s.capped,s.passes,s.resign].join(' / ')])
+  row('outcomes','移除死子',s=>[s.removedGames+' 局',s.removed+' 子'])
+  row('outcomes','判死后改分',s=>[s.adjusted+' 局'])
+  row('outcomes','其中结果改变',s=>[s.changed+' 局'])
+  for(const [key,name] of Object.entries({place:'落子',step:'走一步',jump:'跳跃或连跳',pass:'停着',motion:'挪棋合计',back:'折返'})) {
+    row('motion',name,s=>fraction(s[key],s.tail))
+  }
+  row('motion','挪棋后比分不变',s=>fraction(s.flat,s.motion))
+  row('motion','单手提至少 12 子',s=>[s.large+' 次'])
+  for(const name of ['Luna','Terra','Sol','Astra']) {
+    const m=data.models[name]
+    row('models',name+' · 第 '+m.step+' 步',s=>[s.tiers[name].join(' / '),pct(s.tiers[name][0],24)])
+    $('models').lastElementChild.querySelector('th').title='权重 SHA-256 '+m.sha256
+  }
+  say('conditions','每档每种上限 24 局，胜率只计胜局。两组沿用 M6-01 候选循环赛的前 4 个开局，每个开局固定前 4 手。双方交换执色，决策各搜索 32 次，种子 '+
+    data.seed+'。采用判死计分并允许 AI 认输。导出的是含完整对局的 chiqi/2 棋谱。')
+  say('origin','棋谱 SHA-256 '+data.hash+'　发布清单 SHA-256 '+data.plan)
+}
+stats()
+filter('all')
+</script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # 吃棋 AI 实验室 · M1 与 M2
 
+当前版本请用 [M6 四档训练与对战](m6/README.md)，新训练默认 160 手、判死计分。下文是 M1 与 M2 的历史基准，保留 300 手经典规则。早期文档中链接到的 `training-runs` 报告只在保有原训练目录的电脑上可用。
+
 最新 [Terra 专项训练](m5/M5-02.md) 和 [M5-02 报告](../training-runs/M5-02/report.html) 关注残局精确解与多步保气。M5 的 [Terra 扩容与 Luna 对照](m5/README.md) 和 [离线对照报告](../training-runs/M5-01/report.html) 记录了训练、同题评测和换色对局。Luna 的上轮记录见 [M4 劣势起步与搜索深度](m4/劣势续训.md) 和 [M4 训练报告](../training-runs/Luna-M4-05/report.html)。前两轮见 [执白中盘、多步保气与反击](m4/中盘反击.md) 和 [强强对局收官与历史对手池](m4/强强收官.md)。
 
 本地 CPU 环境与竞技程序，共用双人版的 121 个点和 1281 个动作。已在本机 Node.js 26、Python 3.13、Windows 上验证。运行基准竞技只需要支持 node:sqlite 的 Node.js。M1 的 Python 接口只使用标准库。神经网络训练、断点续训和换色测试见 [M3 操作说明](m3/README.md)。

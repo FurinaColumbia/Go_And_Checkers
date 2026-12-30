@@ -5,3 +5,12 @@ ai-runs/
 __pycache__/
 .venv-m3/
 training-runs/
+.venv-m6/
+*.py[cod]
+*.sqlite*
+.env
+.env.*
+*.tmp
+.pytest_cache/
+/待清理/
+/交付/

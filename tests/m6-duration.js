@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict'
+import {readFileSync,mkdirSync} from 'node:fs'
+import {resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {restoreMatch,score} from '../engine/index.js'
+import {launchBrowser} from './m6-ui-driver.js'
+
+const file=process.argv[2]||'ai/m6/results/duration.html'
+const browser=await launchBrowser()
+const errors=[]
+mkdirSync('test-output',{recursive:true})
+try {
+  const page=await browser.newPage({offline:true,viewport:{width:1280,height:930},acceptDownloads:true})
+  page.setDefaultTimeout(10000)
+  const at=id=>page.locator('#'+id)
+  const click=id=>at(id).click()
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(pathToFileURL(resolve(file)).href)
+  assert.deepEqual(errors,[])
+  assert.match(await at('sample').innerText(),/128 局，其中 113 局/)
+  assert.match(await at('tail').innerText(),/5,650 手。4,568 手.*4,379 手.*1,564 手/)
+  assert.match(await at('facts').innerText(),/1 \/ 113 局/)
+  assert.equal(await at('game').locator('option').count(),113)
+  assert.match(await at('game').locator(':checked').innerText(),/342 局/)
+  const scoreText=await at('score').innerText()
+  await click('next')
+  await click('end')
+  assert.equal(await at('score').innerText(),scoreText)
+  await click('quiet')
+  await click('flip')
+  assert.match(await at('game').locator(':checked').innerText(),/144 局/)
+  assert.match(await at('score').innerText(),/47 ∶ 52/)
+  await page.screenshot({path:'test-output/m6-length-wide.png',fullPage:true})
+  await click('play')
+  await page.waitForFunction(()=>Number(document.getElementById('ply').value)>250)
+  await click('end')
+  assert.match(await at('score').innerText(),/70 ∶ 51/)
+  const [download]=await Promise.all([page.waitForEvent('download'),click('keep')])
+  const state=restoreMatch(readFileSync(await download.path(),'utf8')).state
+  assert.equal(state.turn,300)
+  assert.deepEqual(score(state.board).total.slice(1),[70,51])
+  await click('only')
+  assert.match(await at('facts').innerText(),/1 \/ 119 局/)
+  const cut200=at('trials').locator('tr').nth(3)
+  assert.equal(await cut200.locator('td').nth(3).innerText(),'5 局')
+  await cut200.locator('button').click()
+  assert.equal(await at('ply').inputValue(),'200')
+  const tabs=await page.locator('#tabs button').all()
+  if(!process.argv[2])assert.equal(tabs.length,5)
+  for(const [i,tab] of tabs.entries()){
+    await tab.click()
+    const count=await at('game').locator('option').count()
+    assert.equal(count,[128,240,320,240,240][i])
+    assert.equal(await at('paired').isVisible(),[1,3,4].includes(i))
+    assert.equal(await at('pairTools').isVisible(),[1,3,4].includes(i))
+    await click('byOpen')
+    assert.equal(await at('spaceRows').locator('tr').count(),4)
+    await click('byTime')
+    assert.equal(await at('spaceRows').locator('tr').count(),[15,15,15,10,8][i])
+    if([1,3,4].includes(i)){
+      assert.equal(await at('pairedRows').locator('tr').count(),4)
+      assert.equal(await at('pairedSides').locator('tr').count(),2)
+      assert.match(await at('pairedText').innerText(),/两场循环赛各 240 局/)
+      await click('otherWinner')
+      await click('pairDiff')
+      const pair=await at('game').inputValue(),ply=Number(await at('ply').inputValue())
+      const first=await at('move').innerText(),scores=await at('pairScores').innerText()
+      assert.ok(ply>4&&ply<=200)
+      assert.notEqual(scores.split('　')[0].split(' ').at(-1),scores.split('　')[2].split(' ').at(-1))
+      await click('prev')
+      const board=await at('board').innerHTML()
+      await click('swapLimit')
+      assert.equal(await at('game').inputValue(),pair)
+      assert.equal(await at('board').innerHTML(),board)
+      assert.equal(await at('pairScores').innerText(),scores)
+      await click('next')
+      assert.notEqual(await at('move').innerText(),first)
+      await click('swapLimit')
+      assert.equal(await at('game').inputValue(),pair)
+      assert.equal(await at('move').innerText(),first)
+      if(i===1){
+        await at('game').selectOption('107')
+        await at('ply').fill('200')
+        assert.match(await at('score').innerText(),/80 ∶ 40/)
+        const [record]=await Promise.all([page.waitForEvent('download'),click('keep')])
+        const full=restoreMatch(readFileSync(await record.path(),'utf8'))
+        const position=restoreMatch(readFileSync('示例棋谱/07-第200手还能翻盘吗.json','utf8'))
+        assert.equal(position.state.maxTurns,300)
+        assert.equal(position.state.turn,200)
+        assert.deepEqual(full.actions.slice(0,full.ends[200]),position.actions)
+        await at('ply').fill('278')
+        assert.match(await at('move').innerText(),/M11.*提 31 子/)
+        await click('end')
+        assert.match(await at('score').innerText(),/47 ∶ 59/)
+      }
+      if(i===3){
+        assert.match(await at('trialRescue').innerText(),/103 个一气棋群，83 个.*20 个找到救法/)
+        assert.match(await at('last20').innerText(),/141 次填在己方空地，3,559 次移动和跳跃/)
+        await click('seeDead')
+        assert.equal(await at('game').inputValue(),'175')
+        assert.match(await at('recount').innerText(),/55 ∶ 66 白.*标记 14 子/)
+        assert.match(await at('adjudication').innerText(),/只剩 N1 一气.*41 种守法盘面/)
+        await click('seeJump')
+        assert.equal(await at('ply').inputValue(),'127')
+        await click('next')
+        assert.match(await at('move').innerText(),/J3 → H2 → J1 → L3 → L1/)
+        await click('tryRules')
+        if(tabs.length===5){
+          await click('switchPair')
+          assert.equal(await at('pairTitle').innerText(),'200 手与 160 手实战对比')
+          await click('switchPair')
+        }
+      }
+    }
+    for(const ply of i===4?[120,140,159]:i===3?[120,150,199]:[120,200,250,299]){
+      await at('cut').fill(String(ply))
+      assert.equal(await at('from').innerText(),'第 '+ply+' 手')
+      assert.equal(await at('board').locator('svg').count(),1)
+      assert.doesNotMatch(await page.locator('body').innerText(),/undefined|NaN|Infinity/)
+    }
+    await click('reset')
+    if(!await at('flip').isDisabled())await click('flip')
+    if(!await at('quiet').isDisabled())await click('quiet')
+    assert.equal(await at('cut').inputValue(),i===4?'140':i===3?'150':'250')
+  }
+  await tabs[0].click()
+  await click('only')
+  for(const width of [1366,870,768,390,320]){
+    await page.setViewportSize({width,height:880})
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+    if(width===390) await page.screenshot({path:'test-output/m6-length-narrow.png',fullPage:true})
+  }
+  assert.deepEqual(errors,[])
+  console.log('局长复盘通过，'+tabs.length+' 组棋谱，5 种宽度，核对折返、翻盘、筛选、进度和棋谱回读。')
+}finally{await browser.close()}

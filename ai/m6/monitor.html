@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>吃棋 · 四档轮训</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#1e3431;font:15px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1220px;margin:auto;padding:30px clamp(14px,3.8vw,46px) 60px}h1,h2,h3,p{margin:0}h1{font-size:32px;font-weight:650}h2{font-size:21px;font-weight:600;margin:30px 0 6px}
+small,.note,footer{font-size:13px;color:#556965}.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#progress{margin:20px 0 15px;padding:22px 26px;border-radius:18px;background:#15473e;color:#f8f8eb}
+#progress small{color:#d0e0d6}#progress strong{font:600 31px/1.25 "Segoe UI",sans-serif}#progress p{color:#edf2dc}
+.track{height:7px;border-radius:7px;background:#ffffff30;overflow:hidden;margin:13px 0 10px}.track i{display:block;height:100%;background:#c1df8f;border-radius:7px}
+#cards{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}article,.panel{background:#fff;border-radius:15px;border:1px solid #e1e6df}
+article{padding:15px 18px}article strong{font-size:27px}article h3{color:var(--ink);letter-spacing:.3px;font-size:20px}
+article .track{background:#eff0ea;height:4px;margin:11px 0 13px}article .track i{background:var(--ink)}.tag{border-radius:8px;padding:2px 7px;background:#f1f5ef;color:#37594e;font-size:12px}
+.panel{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}td,th{text-align:right;padding:10px 13px}
+th{background:#f0f2ec;color:#405e54;font-size:13px;font-weight:600}td:first-child,th:first-child{text-align:left;position:sticky;left:0}td:first-child{background:#fff;font-weight:600}
+td{border-top:1px solid #eef0eb}tr:hover td{background:#f5f8f5}
+a{color:#13655d;text-underline-offset:3px}select{font:inherit;border:1px solid #becdc2;background:white;padding:6px 12px;border-radius:10px;color:inherit}
+#chart{padding:10px 15px;overflow:visible}svg{display:block;max-height:260px;width:100%;overflow:visible}
+#legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;font-weight:600}
+footer{margin-top:20px}#schedule{max-height:480px}#schedule th{position:sticky;top:0;z-index:1}#schedule th:first-child{z-index:2}
+#league{display:flex;gap:16px;flex-wrap:wrap;font-weight:600;margin-top:14px}
+#review>p{margin-top:6px}
+@media(max-width:900px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#progress{padding:18px}main{padding-top:20px}}
+@media(max-width:540px){#cards{gap:8px}article{padding:12px}article .line{gap:4px}article h3{font-size:18px}article strong{font-size:23px}h1{font-size:27px}body{font-size:14px}small{font-size:12px}td,th{padding:8px 10px}svg{min-height:155px}#legend{gap:8px}.tag{padding:2px 4px}}
+</style>
+</head>
+<body><main>
+<header class="line"><h1>吃棋 · 四档轮训</h1><span class="note" id="updated"></span></header>
+<div id="progress"></div><div id="cards"></div>
+<nav id="league" aria-label="竞技报告"></nav>
+<section id="review"></section>
+<h2>专项表现</h2>
+<p class="note">各档最近一次公布的网络首选。这里只统计留出题，不使用搜索。执白和逆转列表示与成功棋谱的走法一致，不代表实战胜率。</p>
+<div id="probes" class="panel"></div>
+<div class="line" style="margin-top:26px"><h2 style="margin:0">训练轨迹</h2><select id="field" aria-label="指标"></select></div>
+<div class="panel" id="chart"><div id="plot"></div><div id="legend"></div></div>
+<h2>每批训练</h2>
+<p class="note">训练对局包含探索与指定形势。胜平负只算对手局，先后手各半。自弈单列。每一跳单独搜索，一段连跳只算一手。</p>
+<div id="schedule" class="panel"></div>
+<footer><p id="totals"></p><p id="audit"></p>
+<p>报告在每档训练完成、正常暂停或全部结束时保存。需要更新本地训练报告时，在游戏目录运行 <code id="refresh"></code> 后刷新本页。</p></footer>
+</main><script>
+'use strict'
+const d=Object.assign({decisions:{},rounds:{},diagnostics:[]},/*DATA*/),c=d.config,p=d.progress,m=d.metrics,tiers=d.tiers,r=d.roster
+const el=id=>document.getElementById(id)
+const num=n=>n.toLocaleString('zh-CN'),pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—'
+const tones=['#215f83','#327754','#b66116','#87509e']
+const ink=t=>tones[tiers.indexOf(t)]
+const line=(a,b)=>'<div class="line"><span>'+a+'</span><span>'+b+'</span></div>'
+const bar=(x,n)=>'<div class="track"><i style="width:'+Math.min(100,100*x/n)+'%"></i></div>'
+const span=q=>Math.floor(q/3600)+' 时 '+Math.floor(q/60%60)+' 分 '+Math.floor(q%60)+' 秒'
+const round=x=>x<0?'起步':'第 '+(x+1)+' 轮'
+const board=(headers,rows)=>'<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const status={running:'训练中',paused:'已暂停',complete:'已完成',ready:'待训练',interrupted:'可恢复'}
+const phase={play:'对弈采样',warm:'起步训练',update:'更新权重',publish:'保存候选',next:'准备下一批'}
+el('updated').textContent=d.name+'　/　'+c.maxTurns+' 手 · '+(c.rules==='rescue'?'救一手':'经典')+'　/　'+d.time+' 保存'
+el('refresh').textContent='四档训练.cmd report --label '+d.name
+const total=c.cycles*4*c.actors,goal=c.warm+c.steps*c.cycles
+const current=d.status==='complete'?'已完成全部 '+c.cycles+' 轮':tiers[p.slot%4]+' · '+round(Math.floor(p.slot/4)-1)+' · '+phase[p.phase]+
+  (p.phase==='play'?'　'+p.active+' 局进行中　'+num(p.current)+' 个决策':p.pending?'　待更新 '+p.pending+' 步':'')
+el('progress').innerHTML=line('<strong>'+num(p.done)+'</strong> / '+num(total)+' 局入库',status[d.status]+'　'+span(p.seconds))+
+  bar(p.done,total)+line(current,'<small>'+num(p.decisions)+' 个新决策　每步搜索 '+c.simulations+' 次</small>')
+el('cards').innerHTML=tiers.map(t=>{
+  const a=r.champions[t],b=r.candidates[t],g=p.updates[t]-(p.seedRoster||r.initial)[t].step
+  const stable=a.experimental?'试验版':'常用版'
+  const tag=a.sha256!==b.sha256?(d.decisions[t]?.decision==='rejected'?'未晋级':'候选'):a.experimental?'初始扩容':a.sha256===r.initial[t].sha256?'基准':'已晋级'
+  return '<article style="--ink:'+ink(t)+'">'+line('<h3>'+t+'</h3>','<span class="tag">'+tag+'</span>')+
+    '<small>'+num(b.parameters)+' 参数</small><div><strong>'+num(g)+'</strong> / '+num(goal)+' 步</div>'+bar(g,goal)+
+    line(stable,num(a.step))+line('最新候选',num(b.step))+'</article>'
+}).join('')
+if(d.duration){
+  const a=document.createElement('a')
+  a.textContent='首轮局长复盘'
+  a.href='duration.html'
+  el('league').appendChild(a)
+}
+for(const name of d.league){
+  const a=document.createElement('a')
+  a.textContent='竞技报告 · '+name
+  a.href='league/'+encodeURIComponent(name)+'/report.html'
+  el('league').appendChild(a)
+}
+for(const name of d.diagnostics){
+  const a=document.createElement('a')
+  a.textContent='固定诊断 · '+name
+  a.href='diagnostics/'+encodeURIComponent(name)+'/summary.md'
+  el('league').appendChild(a)
+}
+const result=q=>q?q.wins+' · '+q.draws+' · '+q.losses:'—'
+const rounds=Object.entries(d.rounds)
+if(rounds.length){
+  el('review').innerHTML='<h2>候选换色循环赛</h2><p class="note">每种上限取与当前四个候选权重相同的最近一场比赛。胜平负按本档视角统计。相对 Elo 只在同场比赛内比较。</p>'+
+    '<div class="panel">'+board(['上限','每决策搜索','模型','胜 · 平 · 负','得分率','相对 Elo','双停 / 上限'],
+      rounds.flatMap(([limit,q])=>Object.values(q.ratings).map(a=>[
+        limit+' 手',q.simulations+' 次',a.tier,result(a),pct(a.wins+a.draws/2,a.games),a.elo,a.passes+' / '+a.limits])))+'</div>'
+}
+if(Object.keys(d.decisions).length){
+  el('review').innerHTML+='<h2>同档晋级挑战</h2><p class="note">每档分两组换色挑战。两组得分率都达到 55% 并通过跟停考核才可晋级。仅显示和当前候选权重一致的结果。</p>'+
+    '<div class="panel">'+board(['模型','胜 · 平 · 负','第一组','第二组','胜题跟停','负题误停','选拔结果'],
+      tiers.filter(t=>d.decisions[t]).map(t=>{
+      const b=d.decisions[t],p=b.probe
+      return [t,result(b),...b.groups.map(g=>pct(g.wins+g.draws/2,g.games)),p.winTaken+' / '+p.winReplies,p.loseTaken+' / '+p.loseReplies,
+              b.decision==='promoted'?'已通过':'未通过']
+    }))+'</div>'
+}
+if(d.examName){
+  el('review').innerHTML+='<h2>固定局面与续弈</h2><p class="note">每个决策搜索 32 次。急救、即时失守和多步风险越少越好。续弈两列是完整对局的胜 · 平 · 负。</p>'+
+    '<div class="panel">'+board(['模型','急救失误','即时失守','多步风险','残局最优','白方中盘','劣势续弈'],
+      [...tiers,'Luna-initial','Terra-initial'].filter(t=>d.exam[t]).map(t=>{
+        const {exam:a,white:b,restart:c}=d.exam[t]
+        return [t.replace('-initial',' 初始'),a.emergency.immediate+' / '+a.emergency.count,
+                a.threat.immediate+' / '+a.threat.count,a.threat.delayed+' / '+a.threat.count,
+                a.optimal+' / '+a.distinct,result(b),result(c)]
+      }))+'</div>'
+}
+const fields=[
+ ['中型群失误 ↓','mediumErrors','mediumCases'],['即时失误 ↓','instantErrors','instantCases'],
+ ['多步失误 ↓','pairedErrors','pairedCases'],['胜局跟停 ↑','winTaken','winReplies'],
+ ['败局误停 ↓','loseTaken','loseReplies'],['残局最优 ↑','solvedOptimal','solvedCases'],
+ ['执白一致 ↑','whiteTrajectoryAgreement','whiteTrajectoryCases'],['逆转一致 ↑','rallyAgreement','rallyCases']]
+el('probes').innerHTML=board(['模型',...fields.map(f=>f[0])],tiers.map(t=>{
+  const q=m.filter(z=>z.tier===t).at(-1)
+  return [t,...fields.map(([,a,b])=>q?q[a]+' / '+q[b]:'—')]
+}))
+el('schedule').innerHTML=board(['模型','阶段','搭档 / 步','胜 · 平 · 负','自弈','双停','新决策','蒸馏占比','策略损失','用时'],
+  [...m].reverse().map(q=>{
+    const w=q.wave,duel=w.games?w.wins+' · '+w.draws+' · '+w.losses:'—'
+    return [q.tier,round(q.cycle),q.mentor.tier+' / '+num(q.mentor.step),duel,w.selfplay??'—',
+      w.games?w.games-w.limits:'—',num(w.decisions??0),pct(q.distilled,q.examples),q.policy.toFixed(3),span(q.seconds)]
+  }))
+const opts=fields.concat([['策略损失 ↓','policy'],['胜负损失 ↓','outcome']])
+el('field').innerHTML=opts.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')
+function paint(){
+  const width=Math.max(278,Math.round(el('plot').clientWidth)),height=225
+  const [,f,base]=opts[Number(el('field').value)]
+  const value=q=>base?q[f]/q[base]*100:q[f]
+  const values=m.map(value)
+  let lo=Math.min(...values),hi=Math.max(...values)
+  if(!values.length){el('plot').textContent='等待第一个候选';return}
+  const gap=Math.max((hi-lo)*.14,base?0.8:.008)
+  lo=Math.max(0,lo-gap);hi=hi+gap
+  const x=k=>52+(width-80)*(k+1)/Math.max(1,Math.min(c.cycles,Math.floor((m.length-1)/4)))
+  const y=v=>180-156*(v-lo)/(hi-lo)
+  const fmt=v=>base?v.toFixed(1)+'%':v.toFixed(3)
+  let body=''
+  for(let n=0;n<=4;n++){
+    const v=lo+(hi-lo)*n/4
+    body+='<line x1="48" x2="'+(width-18)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e5ebe6"/>'+
+      '<text x="41" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>'
+  }
+  const count=Math.ceil(m.length/4),step=Math.max(1,Math.ceil(count*63/width))
+  for(let i=0;i<count;i+=step)body+='<text x="'+x(i-1)+'" y="206" text-anchor="middle">'+round(i-1)+'</text>'
+  el('legend').innerHTML=tiers.map(t=>{
+    const rows=m.filter(q=>q.tier===t)
+    if(!rows.length)return ''
+    const points=rows.map(q=>[x(q.cycle),y(value(q))])
+    body+='<polyline fill="none" stroke-width="2.5" stroke="'+ink(t)+'" points="'+points.join(' ')+'"/>'
+    points.forEach(([a,b],i)=>{body+='<circle cx="'+a+'" cy="'+b+'" r="3.8" fill="'+ink(t)+'"><title>'+t+' '+round(rows[i].cycle)+' '+fmt(value(rows[i]))+'</title></circle>'})
+    return '<span style="color:'+ink(t)+'">'+t+' '+fmt(value(rows.at(-1)))+'</span>'
+  }).join('')
+  el('plot').innerHTML='<svg viewBox="0 0 '+width+' '+height+'" fill="#536961" font-size="12" role="img" aria-label="按轮次展示四个模型的表现">'+body+'</svg>'
+}
+el('field').addEventListener('change',paint)
+window.addEventListener('resize',paint)
+paint()
+el('totals').textContent='更新批量 '+c.batch+'　蒸馏权重 '+pct(c.distill,1)+'　回放窗口 '+c.window+' 局　搜索推理 '+num(p.evaluations)+' 次　显存峰值 '+(p.peakMiB??0)+' MiB　跳过更新 '+p.skipped+' 次'
+el('audit').textContent=d.audit?'已独立复核 '+num(d.audit.games)+' 局，逐步检查 '+num(d.audit.decisions)+' 个新决策。':'本快照尚无独立复核记录。'
+if(d.audit?.rules==='rescue' && d.audit.games>0){
+  const a=d.audit
+  el('audit').textContent+=' 其中 '+num(a.removalGames)+' 局判死，共移除 '+num(a.removedStones)+' 子，'+num(a.changedWinners)+' 局胜平负改变。双方同时出现必死群 '+num(a.contestedGames)+' 局，预算内未定 '+num(a.unknownGroups)+' 群。'
+}
+</script></body></html>

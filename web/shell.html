@@ -19,7 +19,7 @@
         <circle cx="24" cy="24" r="5.2" fill="currentColor"/>
       </svg>
       <h1>吃棋</h1>
-      <span class="local"><i data-icon="users"></i>本地双人</span>
+      <span class="local" id="mode-label"><i data-icon="users"></i>本地双人</span>
     </div>
     <nav aria-label="游戏设置">
       <button id="coords" class="quiet" aria-label="棋位坐标" aria-pressed="false" title="显示坐标"><i data-icon="coords"></i><span>坐标</span></button>
@@ -30,12 +30,15 @@
   </header>
   <main>
     <section class="playfield" aria-label="六角星棋盘">
+      <div id="analysis-tools" role="group" aria-label="棋盘分析"></div>
       <div id="board">
         <canvas id="wood" aria-hidden="true"></canvas>
         <svg id="traces" viewBox="0 0 740 850" aria-hidden="true"></svg>
         <div id="holes" role="group" aria-label="121 个棋位，方向键移动，回车操作"></div>
         <div id="motion" aria-hidden="true"></div>
+        <svg id="suggestion" aria-hidden="true" viewBox="0 0 740 850"></svg>
       </div>
+      <div id="analysis-detail" aria-live="polite" hidden></div>
     </section>
     <aside>
       <section class="card game-card" aria-label="对局">
@@ -48,18 +51,26 @@
           <button id="end-info" class="small outline" hidden>计分详情</button>
         </div>
         <div id="tally">
-          <div><span class="stone black"></span><span>黑方提子</span><b id="black-count">0</b></div>
-          <div><span class="stone white"></span><span>白方提子</span><b id="white-count">0</b></div>
+          <div><span class="stone black"></span><span id="black-seat">黑方提子</span><b id="black-count">0</b></div>
+          <div><span class="stone white"></span><span id="white-seat">白方提子</span><b id="white-count">0</b></div>
+        </div>
+        <div id="ai-controls" hidden>
+          <button id="ai-info" class="quiet small" title="查看本局模型与思考档位"></button>
+          <button id="recommend" class="outline small" hidden></button>
+          <button id="ai-step" class="outline small" hidden><i data-icon="one"></i>走一手</button>
+          <button id="ai-retry" class="outline small" hidden>重试</button>
         </div>
         <div id="hint" aria-live="polite"></div>
         <div class="actions">
+          <button id="resign" class="quiet" hidden><i data-icon="flag"></i>认输</button>
           <button id="undo" class="outline"><i data-icon="undo"></i>悔棋</button>
           <button id="primary" class="primary"></button>
+          <button id="ai-pause" class="primary" hidden></button>
         </div>
       </section>
       <section class="card record-card" aria-label="棋谱">
         <div class="record-title">
-          <h3><i data-icon="scroll"></i>棋谱</h3>
+          <h3><i data-icon="scroll"></i>棋谱<span class="secondary" id="resign-label" hidden></span></h3>
           <div class="tools">
             <button class="icon-only quiet" id="import" aria-label="导入棋谱" title="导入棋谱"><i data-icon="upload"></i></button>
             <button class="icon-only quiet" id="export" aria-label="导出棋谱" title="导出棋谱"><i data-icon="download"></i></button>
@@ -79,7 +90,7 @@
               <circle cx="68" cy="12" r="5"/><circle cx="92" cy="54" r="5"/>
             </g>
           </svg>
-          <span>等待第一手</span>
+          <span id="empty-note">等待第一手</span>
         </div>
         <div id="records" aria-label="手数记录" hidden></div>
         <div id="history-controls" hidden>
