@@ -1,0 +1,6 @@
+{
+  "Luna":  { "blocks": 6,  "channels": 64 },
+  "Terra": { "blocks": 8,  "channels": 96 },
+  "Sol":   { "blocks": 12, "channels": 128 },
+  "Astra": { "blocks": 16, "channels": 192 }
+}

@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>吃棋 · Terra 防守与追分复盘</title>
+<style>
+:root{--ink:#173c35;--slate:#536e67;--pine:#0f6c58;--terra:#ab5626;--rule:#dbe4db;--pale:#edf3ed;--luna:#32668a}
+*{box-sizing:border-box}
+body{background:#f4f5ef;color:var(--ink);margin:0;font:15px/1.7 "Microsoft YaHei UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;margin:auto;padding:25px 26px 60px}
+nav,footer,.line,.keys,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{margin-bottom:20px;font-size:14px}
+a{color:var(--pine);text-underline-offset:4px}
+nav b{letter-spacing:2px}h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,43px);line-height:1.3;margin:12px 0;font-weight:650;letter-spacing:-.8px}
+h2{font-size:22px;line-height:1.45}h3{font-size:17px;margin:6px 0}
+header,section{border-radius:18px;padding:26px 30px;background:white;border:1px solid var(--rule);margin:0 0 20px}
+header{background:#143e35;color:white;padding:29px 32px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+header p{color:#d2e6dd;max-width:650px}header strong{color:#fcd59c}
+#headline{font-weight:600;color:#f6cd91;letter-spacing:.8px;font-size:13px}
+#ratio{border-left:1px solid #457068;padding:10px 30px 10px 38px}
+#ratio b{font-size:39px;display:block;line-height:1.35}
+#ratio small{color:#c0d9d0}
+small,.note{font-size:13px;color:var(--slate)}.note{margin-top:10px}
+.eyebrow{font-size:12px;color:var(--pine);font-weight:700;letter-spacing:2px;margin-bottom:4px}
+.keys{font-size:14px;justify-content:flex-start;gap:24px}
+.l{color:var(--luna)}.t{color:var(--terra)}.keys b:before,.dot{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:7px}
+#stages{display:flex;background:var(--pale);border-radius:11px;padding:4px;margin:18px 0 10px;gap:4px}
+button,select{color:var(--ink);background:white;border:1px solid #cddcd4;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:#f3f9f5;border-color:#81a89b}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #e2ac5b;outline-offset:2px}
+#stages button{flex:1;font-size:14px;white-space:nowrap;padding:9px;border:0;background:transparent}
+#stages button[aria-pressed=true],button.active{color:white;background:var(--pine)}
+#sub{font-size:14px;color:var(--slate);min-height:24px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 10px}
+.tile{padding:17px 19px 16px;border:1px solid var(--rule);background:#fafbf8;border-radius:12px}
+.tile p{font-size:13px;color:var(--slate)}
+.numbers{display:flex;align-items:baseline;gap:15px;margin:8px 0 10px;font-weight:600}
+.numbers b{font-size:29px;line-height:1.3}.numbers i{font-size:13px;font-style:normal;font-weight:400;color:var(--slate)}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px}
+.track{flex:1;background:#e4ebe5;height:7px;border-radius:5px;overflow:hidden}
+.track i{height:100%;display:block;background:currentColor;border-radius:5px}
+table{font-size:14px;border-collapse:collapse;width:100%;margin:12px 0}
+th,td{text-align:right;border-bottom:1px solid #e2e9e2;padding:9px 11px;vertical-align:middle}
+td:first-child,th:first-child{text-align:left}th{background:#f5f7f3;color:var(--slate);font-weight:500}
+td:nth-child(2),td:nth-child(3){font-weight:600}
+#metrics td:nth-child(2),#cost td:nth-child(2){color:var(--luna)}
+#metrics td:nth-child(3),#cost td:nth-child(3){color:var(--terra)}
+td:last-child{font-size:13px;color:var(--slate)}
+summary{cursor:pointer;color:var(--pine);font-weight:600;padding-top:8px}
+.callout{border-left:3px solid #adbd9f;background:#f4f7f2;padding:12px 16px;font-size:14px;margin-top:14px}
+#strip{display:flex;overflow:hidden;border-radius:8px;height:13px;background:var(--pale);margin:10px 0 14px}
+#sets{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:16px 0}
+.set{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:8px}
+.set span{text-align:center;color:white;font:600 14px/26px system-ui;border-radius:4px}
+.dueltext{font-size:21px;margin:12px 0;font-weight:650}
+.toolbar{margin-top:15px;justify-content:flex-start;gap:9px}
+.toolbar button,.toolbar select{font-size:14px}
+.review{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:32px;margin-top:16px}
+#diagram{background:#f6f5ea;border-radius:16px;text-align:center;padding:6px}
+svg{display:block;width:100%;max-width:410px;margin:auto}
+#analysis{min-width:0}
+.move{padding:10px 0;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.move button{font-size:13px;flex-shrink:0}
+.move em{font-style:normal;font-weight:600}
+#analysis p{font-size:14px;margin:8px 0;color:var(--slate)}
+#analysis h3{font-size:20px}
+footer{font-size:13px;color:var(--slate);margin:10px}
+#case{min-width:0;flex:1}
+@media(max-width:780px){main{padding:14px}section,header{padding:20px}header{grid-template-columns:1fr}#ratio{display:none}.review{grid-template-columns:1fr;gap:14px}.tiles{grid-template-columns:1fr;gap:8px}.tile{padding:12px 15px}.tile h3{margin:0}.numbers{margin:6px 0}.bar{display:none}#stages{display:grid;grid-template-columns:1fr 1fr}#sets{grid-template-columns:1fr}#case{flex-basis:100%}th,td{padding:8px 4px;font-size:13px}td:last-child{font-size:12px}#diagram svg{max-width:325px}.line{gap:6px}h2{font-size:20px}#metrics td:last-child,#metrics th:last-child{display:none}.keys{gap:12px}.toolbar{gap:6px}.toolbar button,.toolbar select{padding:7px 10px}.review h3{font-size:17px}footer{margin:0}nav{gap:4px}}
+
+#metrics td:nth-child(2),#metrics td:nth-child(3){color:var(--ink);font-weight:400}
+#metrics td:last-child,#results td:last-child,#cost td:last-child,#paired td:last-child{font-weight:700;color:var(--terra);font-size:14px;background:#fff9f2}
+#paired td:nth-child(2),#paired td:nth-child(3),#results td:nth-child(2),#results td:nth-child(3),#cost td:nth-child(2),#cost td:nth-child(3){color:var(--ink);font-weight:400}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:16px 0}
+.info p{font-size:14px}
+.box{padding:18px 21px;border-radius:13px;background:#f3f6f2}
+figure{margin:12px 0}
+.hero{font-size:27px;font-weight:700;margin:6px 0}
+.big{font-size:28px;font-weight:650;color:var(--terra);line-height:1.5}
+.pill{display:block;margin-top:4px;font-size:13px;color:#587266}
+#bands{display:grid;grid-template-columns:1fr 1fr;gap:23px;margin:20px 0 0}
+#bands b{font-size:22px}
+#matchnote{margin-top:14px}
+.pairbar{background:#edf2ef;border-radius:5px;overflow:hidden;height:12px;display:flex;margin:11px 0}
+.pairbar i{background:var(--luna)}
+.pairbar i:first-child{background:var(--terra)}
+.pairbar i:nth-child(2){background:#ccd6d0}
+.match{background:#f6f8f4;border-radius:14px;padding:18px}
+#trajectory td{padding:7px 10px}
+#trajectory td:last-child{font-size:14px}
+.side{font-size:13px;color:var(--slate)}
+.move{display:grid;grid-template-columns:minmax(0,1fr) auto}
+#sub{margin-top:10px}
+#stages button{white-space:normal}
+#reviewHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tags{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.alias{font-size:12px;line-height:1.5}
+.scroll{overflow-x:auto;scrollbar-width:thin}
+@media(max-width:780px){.info,#bands{grid-template-columns:1fr;gap:10px}.box{padding:14px}
+#stages{grid-template-columns:repeat(3,1fr)}#metrics td:last-child,#metrics th:last-child{display:table-cell}
+#metrics td:last-child,#results td:last-child,#cost td:last-child,#paired td:last-child{font-size:13px}
+header{padding:22px}th,td{line-height:1.55;padding:9px 5px}.tile p{font-size:14px}#trajectory td{padding:8px 4px}
+table{min-width:300px}.big{font-size:23px}.move{font-size:14px}.tile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.tile .pill{width:100%}
+}
+
+#focus td:last-child,#detail td:last-child,#trace td:last-child{font-weight:650;color:var(--terra);background:#fff9f2;font-size:14px}
+#focus td:nth-child(2),#detail td:nth-child(2),#trace td:nth-child(2){color:var(--luna)}
+.tile{display:block;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+.tile[aria-pressed=true]{box-shadow:inset 0 0 0 1px #79a091;border-color:#79a091;background:#f0f6ee}
+.tile .big{display:block}.tile strong{display:block;font-size:17px}
+#cells{display:flex;flex-wrap:wrap;gap:5px;margin:18px 0 11px}
+#cells button{padding:4px 1px;line-height:1.5;flex:0 0 calc(5% - 5px);color:#fff;font-size:13px;border-radius:6px;border:0}
+#cells button:hover{filter:brightness(.85)}
+.legend{display:flex;gap:17px;flex-wrap:wrap;font-size:13px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+#inspect{scroll-margin-top:14px} #jump{margin-top:12px}
+#phase td:nth-child(2),#phase td:nth-child(3){font-weight:400}
+#case{min-width:150px}
+@media(max-width:780px){#cells button{flex-basis:calc(10% - 5px)}.tile{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center}.tile .pill{grid-column:1/-1}.legend{gap:9px}#case{min-width:0}}
+</style><body><main>
+<nav><b>吃棋　/　M5 · 03</b><a href="../M5-02/report.html">上一轮复盘 ↗</a></nav>
+<header><div><div id="headline">TERRA　1,776 → 2,496　·　LUNA 冻结于 912 步</div>
+<h1>守住大群，再看白方能否追分</h1><p id="intro"></p></div><div id="ratio"></div></header>
+<section><div class="eyebrow">01　同题对照</div><h2>从同一个局面接手</h2>
+<p class="note">选择一项查看细节。三组模型每次决策都搜索 32 次。判定以受测方为准。</p>
+<div class="tiles" id="cards"></div>
+<div class="scroll"><table id="focus"></table></div>
+<div id="cells"></div><div class="legend" id="legend"></div>
+<p class="note" id="explainer"></p><button id="jump">复盘这个专题 ↓</button></section>
+<section id="inspect"><div class="eyebrow">02　逐局核对</div>
+<h2>在六角星棋盘上比较走法</h2>
+<div class="toolbar"><select id="kind" aria-label="复盘类型">
+<option value="emergency">即时急救</option><option value="white">白方中盘</option><option value="restart">劣势续弈</option>
+<option value="threat">原有保气题</option><option value="critical">关键残局</option><option value="exact">全部差异残局</option>
+<option value="white298">白方第 298 手</option></select>
+<select id="case" aria-label="复盘题号"></select><button id="prev">上一题</button><button id="next">下一题</button></div>
+<div class="review"><div id="diagram"></div><div id="analysis"></div></div>
+<p class="note">棋盘展示行动前的局面，彩色标记表示所选走法。下载棋谱后，可在本地双人版导入并继续下。</p></section>
+<section><div class="eyebrow">03　完整对局</div><h2>两组开局，各交换执色</h2>
+<div id="bands"></div><p id="matchnote" class="callout"></p>
+<div class="scroll"><table id="phase"></table></div>
+<p class="note">上表只统计与冻结 Luna 对局时 Terra 执白的 40 局。分差为白方得分减黑方得分，提前结束的棋局沿用终局分数。两版采用同样的开局和执色。</p>
+</section>
+<section><div class="eyebrow">04　专项回归</div><h2>防守、收官和停着有没有退步</h2>
+<div class="scroll"><table id="detail"></table></div>
+<p class="note">专项版只完成前 320 步更新。保气检测先查对方能否落子提走至少 12 子，再查能否在大群的两口气上发动强制攻击。没有检出威胁的局面仍可能有更远的风险。残局按最优应对的终局净分判定，同分最优均计入。</p></section>
+<section><div class="eyebrow">05　训练过程</div><h2>160 局新增对弈和 720 步更新</h2>
+<p id="training"></p><div class="scroll"><table id="trajectory"></table></div>
+<p class="note">这里看网络首选，不加搜索。中盘和反超两列只表示与成功棋谱的走法一致，胜率看上方的固定续弈。每个阶段均保留旧版残局精确解和多步保气训练。</p></section>
+<section><div class="eyebrow">06　下一档可行性</div><h2>从 Terra 扩到 Sol</h2>
+<div class="scroll"><table id="cost"></table></div>
+<p id="estimate" class="callout"></p><p class="note">显存为 PyTorch 记录的前向与反向峰值，未计入优化器状态、实战进程或显卡驱动开销。未执行 Sol 参数更新。各档速度在本机测试，实战还包括规则计算、树搜索和进程通信。</p>
+<h3 style="margin-top:22px">同一版 Terra，增加搜索次数</h3>
+<div class="scroll"><table id="depth"></table></div>
+<p id="deepnote" class="note"></p><button id="costcase" style="margin-top:12px">复盘损失最大的退步题 ↑</button>
+<details><summary>三组都搜索 64 次时的表现</summary><div class="scroll"><table id="deepall"></table></div></details></section>
+<footer><a href="../Terra-M5-03/report.html">训练和权重</a><a href="summary.json">结果数据</a><a href="audit.json">校验记录</a><a href="focus-audit.json">训练样本核对</a><a href="sol-probe.json">Sol 实测记录</a><a href="sol-transfer-1776.json">第 1,776 步迁移</a></footer>
+</main><script>
+const {data:d,detail:h}=/*DATA*/null
+const $=id=>document.getElementById(id)
+const put=(id,v)=>{$(id).innerHTML=v}
+const fmt=v=>v.toLocaleString('en-US')
+const plus=v=>v>0?'+'+v:String(v)
+const pct=(v,n)=>(100*v/n).toFixed(2)+'%'
+const fixed=v=>v.toFixed(2)
+const table=(cols,rows)=>'<thead><tr>'+cols.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'
+const models=['Luna','1776','2496'],all=d.keys
+const names={Luna:'Luna 912',1776:'Terra 1776',2096:'专项 2096',2496:'Terra 2496'}
+const H=(title,keys,rows)=>table([title,...keys.map(k=>names[k])],rows.map(([title,f])=>[title,...keys.map(f)]))
+const match=d.duels.Luna,previous=d.duels.previous
+const num=(x,n)=>x+'/'+n
+const pm=v=>plus(Number(v.toFixed(2)))
+const score=r=>r.wins+' 胜 '+(r.draws?r.draws+' 和 ':'')+r.losses+' 负'
+const answer=(k,kind)=>kind==='emergency'?d.tests[k].emergency:kind==='white'?d.white[k]:d.restarts[k]
+const compare=(title,group,f)=>[title,k=>f(answer(k,group))]
+const old='1776',end='2496'
+const t=d.trajectory.at(-1)
+put('intro','对阵冻结 Luna，执黑 '+match.blackWins+' 胜，执白 '+match.whiteWins+' 胜。旧版同开局分别是 '+previous.blackWins+' 胜和 '+previous.whiteWins+' 胜。本轮保留全部快照，未变更在任模型。')
+put('ratio','<small>对 Luna · 80 局</small><b>'+match.wins+' 胜</b><small>'+match.losses+' 负　'+match.draws+' 和</small>')
+const topics=[
+ ['emergency','即时急救',45,'成功避开立即提子',x=>x.threats-x.immediate],
+ ['white','执白中盘',40,'第 121 手后接手获胜',x=>x.wins],
+ ['restart','劣势翻盘',36,'第 120 手后接手获胜',x=>x.wins]
+]
+put('cards',topics.map(([id,title,n,caption,get])=>{
+  const a=get(answer(old,id)),b=get(answer(end,id))
+  return '<button class="tile" data-topic="'+id+'"><strong>'+title+'</strong><span class="big">'+num(b,n)+'</span><span class="pill">'+caption+' · 较旧版 '+plus(b-a)+'</span></button>'
+}).join(''))
+const colors=['#82938c','#aa5026','#08785d','#385f79']
+const legends=['都未达成','新版失去','新版新增','两版均达成']
+put('legend',legends.map((s,i)=>'<span><i style="background:'+colors[i]+'"></i>'+s+'</span>').join(''))
+function choose(kind){
+  document.querySelectorAll('[data-topic]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.topic===kind)))
+  const emergency=kind==='emergency'
+  const isWhite=kind==='white'
+  const opts=emergency?[
+   ['下一手可被提至少 12 子',x=>num(x.immediate,45)],
+   ['无即时损失但可被紧气',x=>num(x.delayed,45)],
+   ['两类风险均未检出',x=>num(45-x.unsafe,45)]
+  ]:isWhite?[
+   ['第 121 手后平均净分',x=>pm(x.start)],['第 180 手后平均净分',x=>pm(x.mid)],
+   ['第 180 手后领先',x=>num(x.ahead,40)],['遭单次提 ≥12 子',x=>num(x.lost12,40)],
+   ['终局平均净分',x=>pm(x.margin)],['起点落后 ≥5 分时获胜',x=>num(x.recovered,x.trailing)],
+   ['其余起点获胜',x=>num(x.wins-x.recovered,x.games-x.trailing)],['终局获胜',x=>num(x.wins,40)]
+  ]:[
+   ['起点平均净分',x=>pm(x.initial)],['第 180 手后平均净分',x=>pm(x.turn180)],
+   ['终局平均净分',x=>pm(x.final)],['遭单次提 ≥12 子',x=>num(x.largeLoss,36)],
+   ['执黑翻盘',x=>num(x.wins-x.whiteWins,36-x.white)],['执白翻盘',x=>num(x.whiteWins,x.white)],
+   ['总翻盘',x=>num(x.wins,36)]
+  ]
+  put('focus',H('同题表现',models,opts.map(([label,f])=>compare(label,kind,f))))
+  const q=emergency?h.items:h.starts
+  let count=0
+  put('cells',q.map((r,i)=>{
+    if(r.kind!==kind)return ''
+    const goal=k=>emergency?!h.answers[k][i].attack?.immediate:h.rows[k][i].margin>0
+    const style=Number(goal(old))+2*Number(goal(end))
+    const n=++count
+    return '<button style="background:'+colors[style]+'" data-id="'+i+'" aria-label="第 '+n+' 题，'+legends[style]+'" title="'+legends[style]+'">'+n+'</button>'
+  }).join(''))
+  const memo=emergency?'急救题取自历史对战，当前大群已能被提，至少有一种不必继续跳的解救办法。格子只比较能否避开立即提子。':
+    isWhite?'白方接手 40 个第 121 手后的局面，对手均为 Luna 912。格子比较终局胜负。':
+    '36 个劣势起点固定，均与 Luna 7135 续弈。23 局执白，13 局执黑。格子比较终局胜负。'
+  const c=d.changes[kind]
+  put('explainer',memo+'新版新增 '+c.gained+' 个，失去 '+c.lost+' 个。点击格子可查看对应棋谱。')
+  function open(id){
+    $('kind').value=kind
+    populate()
+    if(id!=null){$('case').value=id;loadCase()}
+    $('inspect').scrollIntoView()
+  }
+  $('jump').onclick=()=>open()
+  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>open(b.dataset.id))
+}
+document.querySelectorAll('[data-topic]').forEach(button=>button.onclick=()=>choose(button.dataset.topic))
+put('bands',['Luna','Terra'].map(ref=>{
+  const r=d.duels[ref]
+  return '<div class="match"><div>新版对 '+(ref==='Luna'?'冻结 Luna 912':'旧 Terra 1776')+'</div><b>'+score(r)+'</b><div class="pairbar">'+
+   [r.wins,r.draws,r.losses].map(v=>'<i style="width:'+pct(v,80)+'"></i>').join('')+'</div><div>执黑 '+r.blackWins+'/40　·　执白 '+r.whiteWins+'/40</div><small>分组胜局　'+r.sets.map(s=>s.wins+'/40').join('　/　')+'</small></div>'
+}).join(''))
+put('matchnote','对阵 Luna 时，原来没赢的对局有 '+match.all.gained+' 局转为胜局，原来的胜局有 '+match.all.lost+' 局没能保住。其中执白新增 '+match.white.gained+' 胜，丢掉 '+match.white.lost+' 胜。双方交换执色，每组 20 对开局。')
+put('phase',table(['执白阶段','旧版平均净分','新版平均净分','旧版领先局','新版领先局'],
+  match.phases.map((v,i)=>['第 '+v.turn+' 手',pm(previous.phases[i].white),pm(v.white),previous.phases[i].ahead,v.ahead])))
+const diag=[
+ ['急救题即时失守',x=>num(x.emergency.immediate,45)],
+ ['原保气题立即失守',x=>num(x.combined.immediate,195)],
+ ['原保气题多步风险',x=>num(x.combined.delayed,195)],
+ ['原保气题均未检出',x=>num(195-x.combined.unsafe,195)],
+ ['单次可被吃 ≥20 子',x=>num(x.standard.loss20,29)],
+ ['残局最优',x=>num(x.combined.optimal,420)],
+ ['残局累计损失分',x=>x.combined.pointsLost],['关键残局保胜',x=>num(x.combined.secured,48)],
+ ['跟停获胜时正确停着',x=>num(x.standard.won,199)],['跟停会输时误停',x=>num(x.standard.lost,200)],
+ ['白方第 298 手保证净分',x=>plus(x.standard.white298)]
+]
+put('detail',H('固定题库',all,diag.map(([label,f])=>[label,k=>f(d.tests[k])])))
+const ds=d.labels.train
+put('training','从最近 192 局经验继续，加入 '+fmt(ds.save)+' 个防守局面、'+fmt(ds.white)+' 个执白中盘和 '+fmt(ds.rally)+' 个反超样本。新增 '+fmt(d.decisions)+' 个训练决策，用时 '+Math.floor(d.seconds/60)+' 分 '+Math.floor(d.seconds%60)+' 秒。')
+put('trajectory',table(['步数','局数','急救失误','白方一致','反超一致','残局最优'],d.trajectory.map(q=>[q.step,q.games,num(q.instantErrors,q.instantCases),num(q.whiteTrajectoryAgreement,q.whiteTrajectoryCases),num(q.rallyAgreement,q.rallyCases),num(q.solvedOptimal,q.solvedCases)])))
+const [a,b]=d.sol.models
+put('cost',table(['本机实测','Terra','Sol'],[
+ ['残差块 × 通道',x=>x.blocks+' × '+x.channels],
+ ['参数量',x=>fmt(x.parameters)],['32 局面推理',x=>fixed(x.inference32.ms)+' ms'],
+ ['128 样本及专项正反向',x=>fixed(x.backward128.ms)+' ms'],['正反向峰值',x=>x.backward128.allocatedMiB+' MiB']
+].map(([k,f])=>[k,f(a),f(b)])))
+put('estimate','将本轮 Terra 临时扩为 Sol 后，'+fmt(d.sol.check.samples)+' 个局面中有 '+d.sol.check.different+' 个合法首选发生变化。从第 1,776 步单独迁移后，有 '+d.sol.previous.check.different+' 个首选变化。Sol 参数量是 Terra 的 '+fixed(b.parameters/a.parameters)+' 倍，批量推理耗时是 '+fixed(b.inference32.ms/a.inference32.ms)+' 倍。此处只验证继承精度与本机开销。')
+const z=d.search64[end],ref=d.tests[end],board=h.items[z.case],choice=h.answers[end][z.case]
+put('depth',table(['第 2,496 步','32 次','64 次'],[
+ ['急救失误 / 45',ref.emergency.immediate,z.urgent],
+ ['原题即时失守 / 195',ref.combined.immediate,z.instant],
+ ['原题多步风险 / 195',ref.combined.delayed,z.delayed],
+ ['残局最优 / 420',ref.combined.optimal,z.optimal],
+ ['关键保胜 / 48',ref.combined.secured,z.secured],
+ ['残局累计损失分',ref.combined.pointsLost,z.lostPoints],
+ ['误停 / 200',ref.standard.lost,z.passErrors]
+]))
+put('deepall',H('64 次搜索',models,[['急救失误 / 45','urgent'],['原题即时失守 / 195','instant'],['原题多步风险 / 195','delayed'],['残局最优 / 420','optimal'],['关键保胜 / 48','secured'],['残局累计损失分','lostPoints'],['误停 / 200','passErrors']].map(([label,k])=>[label,m=>d.search64[m][k]])))
+put('deepnote','同一权重、同一题库，仅提高搜索预算。第 '+board.turn+' 手的退步题中，最优是'+label(board.optimal)+'，保证净分 '+plus(board.best)+'。32 次搜索选择'+label(choice.actions)+'，保证净分 '+plus(choice.guarantee)+'。64 次搜索选择'+label(z.example.actions)+'，保证净分 '+plus(z.example.guarantee)+'。')
+$('costcase').onclick=()=>{
+  $('kind').value='exact'
+  populate()
+  $('case').value=z.case
+  loadCase()
+  $('inspect').scrollIntoView()
+}
+function draw(board,moves,color){
+  const xy=i=>[160+h.points[i].x*11.2,171+h.points[i].y*19.4]
+  const segment=(from,to,t,w)=>{const [x,y]=xy(from),[u,v]=xy(to);return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+t+'" stroke-width="'+w+'"/>'}
+  const circle=(i,r,fill,stroke,w=1)=>{const [x,y]=xy(i);return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"><title>'+h.points[i].name+'</title></circle>'}
+  let svg='<svg viewBox="0 0 320 342" role="img" aria-label="六角星棋盘，着手前">'
+  for(const p of h.points){
+    if(!p.col)svg+='<text x="5" y="'+(xy(p.id)[1]+3)+'" fill="#6a796d" font-size="9">'+p.name[0]+'</text>'
+    for(const n of h.neighbors[p.id])if(n>p.id)svg+=segment(p.id,n,'#b9beac',.8)
+  }
+  for(const p of h.points){
+    const v=Number(board[p.id])
+    svg+=circle(p.id,v?9:3.4,['#eceadf','#172f2d','#fff'][v],['#a1aa97','#122b28','#728276'][v])
+  }
+  const path=(moves||[]).map(i=>h.actions[i]).filter(m=>m.to>=0)
+  for(const m of path){
+    if(m.from>=0)svg+=circle(m.from,10,'none',color,2.2)+segment(m.from,m.to,color,3)
+    svg+=circle(m.to,5.2,color,'white',1.3)
+  }
+  put('diagram',svg+'</svg>')
+}
+function label(actions){
+  return actions.map(i=>{
+    const a=h.actions[i],to=h.points[a.to]?.name
+    if(a.type==='pass')return '停一手'
+    if(a.type==='stop')return '停跳'
+    if(a.type==='place')return '落子 '+to
+    return h.points[a.from].name+(a.type==='jump'?' 跳至 ':' 走至 ')+to
+  }).join('，')
+}
+function download(actions,suffix){
+  const text=JSON.stringify({format:'chiqi/1',maxTurns:300,actions})
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}))
+  a.download='M5-03-'+$('kind').value+'-'+$('case').value+'-'+suffix+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+let ids,current
+function isGame(kind){return kind==='restart'||kind==='white'}
+function danger(kind){return kind==='threat'||kind==='emergency'}
+function populate(){
+  const kind=$('kind').value
+  const restart=isGame(kind)
+  const list=restart?h.starts:h.items
+  ids=restart?models:all
+  const rows=[]
+  for(const [i,q] of list.entries()){
+    if(kind==='critical'?q.kind==='exact'&&q.best>0&&q.worst<=0:
+        kind==='exact'?q.kind==='exact'&&q.best!==q.worst:q.kind===kind){
+      const [a,b]=[old,end].map(k=>restart?h.rows[k][i]:h.answers[k][i])
+      const risk=x=>x.attack?.immediate?2:x.unsafe?1:0
+      const diff=restart?b.margin-a.margin:danger(kind)?risk(a)-risk(b):b.guarantee-a.guarantee
+      rows.push({i,n:rows.length+1,diff})
+    }
+  }
+  rows.sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff)||b.diff-a.diff)
+  current=rows.map(x=>x.i)
+  put('case',rows.map(({i,n,diff})=>'<option value="'+i+'">第 '+n+' / '+rows.length+' 题'+(diff?danger(kind)?diff>0?'　风险降低':'　风险升高':'　'+plus(diff)+' 分':'')+'</option>').join(''))
+  loadCase()
+}
+function loadCase(){
+  const index=Number($('case').value)
+  const restart=isGame($('kind').value)
+  const q=restart?h.starts[index]:h.items[index]
+  const entries=ids.map((id,i)=>{
+    const x=restart?h.rows[id][index]:h.answers[id][index]
+    const result=restart?'终局 '+plus(x.margin)+' 分':danger(q.kind)?x.attack?.immediate?'立即失守':x.unsafe?'多步风险':'未检出威胁':'保证 '+plus(x.guarantee)+' 分'
+    return {id,attack:x.attack,txt:names[id],color:i===ids.length-1?'#b95d26':i===2?'#745187':i?'#697778':'#32668a',result,actions:x.actions}
+  })
+  if(!restart && index===z.case)entries.push({id:'search64',txt:'Terra 2496 · 64 次',color:'#a64f75',result:'保证 '+plus(z.example.guarantee)+' 分',actions:z.example.actions})
+  if(q.optimal)entries.push({id:'best',txt:'最优示例',color:'#098164',result:'保证 '+plus(q.best)+' 分',actions:q.optimal})
+  const who=q.color===1?'黑':'白'
+  const heading=restart?'第 '+(q.kind==='white'?121:120)+' 手后，'+who+'方净分 '+plus(q.startMargin):'第 '+q.turn+' 手 · '+who+'方行棋'
+  const caption=restart?'分差以受测方视角计算。':'比较'+names[ids.at(-1)]+'和'+names[old]+'。'+(danger(q.kind)?'各走完一手，检查对手能否形成强制提子。':'分差按双方从此处都选择最佳应对计算。')
+  put('analysis','<h3>'+heading+'</h3><p>'+caption+'</p>'+entries.map((e,i)=>'<div class="move"><div><em style="color:'+e.color+'">'+e.txt+'</em>　'+e.result+(restart?'':'<br><small>'+label(e.actions)+'</small>'+(e.attack?'<br><small>对方可'+label([e.attack.id])+(e.attack.immediate?' 提 '+e.attack.count+' 子':' 紧气，下一手可提至少 12 子')+'</small>':''))+'</div><button data-choice="'+i+'">'+(restart?'下载整局':'看走法')+'</button></div>').join('')+
+    '<div class="toolbar"><button id="prefix">下载起点</button>'+(restart?'':'<button id="line">下载所选走法</button><button hidden id="threat">含对方应手</button>')+'</div>')
+  $('prefix').onclick=()=>download(q.actions,'start')
+  function highlight(i){
+    const e=entries[i]
+    if(restart){download(e.actions,e.id);return}
+    document.querySelectorAll('[data-choice]').forEach((el,j)=>{el.classList.toggle('active',j===i);el.setAttribute('aria-pressed',String(i===j))})
+    draw(q.board,e.actions,e.color)
+    $('line').onclick=()=>download([...q.actions,...e.actions],e.id)
+    $('threat').hidden=!e.attack
+    $('threat').onclick=()=>download([...q.actions,...e.actions,e.attack.id],e.id+'-attack')
+  }
+  document.querySelectorAll('[data-choice]').forEach((el,i)=>el.onclick=()=>highlight(i))
+  if(restart){
+    draw(q.board)
+    const fork=h.forks[index]
+    if(fork){
+      const {branch:r,drop:v}=fork
+      const side=n=>n===1?'黑方':'白方'
+      const info='第 '+r.turn+' 手首次分歧。'+side(r.player)+'在旧版对局中'+label([r.old])+'，在新版对局中'+label([r.next])+'。'
+      const hit=v?'新版此后单手净分降幅最大的是第 '+v.turn+' 手，'+side(v.player)+label(v.line)+(v.take?'，提 '+v.take+' 子':'')+'。受测方从 '+plus(v.before)+' 变为 '+plus(v.after)+'。':''
+      $('analysis').insertAdjacentHTML('beforeend','<div class="callout">'+info+hit+'</div>'+(v?'<div class="toolbar"><button id="mark" aria-pressed="false">看分差下降这手</button><button id="markfile">下载至该手</button></div>':''))
+      if(v){
+        $('mark').onclick=()=>{
+          const show=$('mark').getAttribute('aria-pressed')!=='true'
+          $('mark').setAttribute('aria-pressed',String(show))
+          $('mark').textContent=show?'回到续弈起点':'看分差下降这手'
+          if(show)draw(v.board,v.line,'#ba5027')
+          else draw(q.board)
+        }
+        $('markfile').onclick=()=>download(entries.at(-1).actions.slice(0,v.end),'turn-'+v.turn)
+      }
+    }
+  }else highlight(ids.length-1)
+  $('next').disabled=$('prev').disabled=current.length===1
+}
+$('kind').onchange=populate
+$('case').onchange=loadCase
+for(const dir of ['prev','next'])$(dir).onclick=()=>{
+  const select=$('case')
+  select.selectedIndex=(select.selectedIndex+current.length+(dir==='next'?1:-1))%current.length
+  loadCase()
+}
+choose('emergency')
+populate()
+</script></html>
+
+

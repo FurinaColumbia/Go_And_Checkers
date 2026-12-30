@@ -1,0 +1,7 @@
+node_modules/
+test-output/
+*.log
+ai-runs/
+__pycache__/
+.venv-m3/
+training-runs/

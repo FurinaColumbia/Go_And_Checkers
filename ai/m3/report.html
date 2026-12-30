@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>吃棋 · 训练记录</title>
+<style>
+*{box-sizing:border-box}body{--green:#11604f;--amber:#d38235;--ink:#192e2a;--line:#dfe4db;background:#f4f4ed;color:var(--ink);margin:0;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1150px;margin:28px auto;padding:0 22px 35px}header,section{border:1px solid var(--line);border-radius:16px;margin:15px 0;padding:22px 26px;background:#fff}
+header{position:relative;overflow:hidden;background:#123d36;color:#fcfcf5;border:0;padding:29px 32px}.top,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.top{font-weight:600;color:#baded2;letter-spacing:.06em}.mark{display:inline-block;color:#ffc57c;font-size:23px;vertical-align:-2px;margin-right:8px}
+h1,h2,p{margin:0}h1{font:600 36px/1.2 Georgia,"Microsoft YaHei",serif;margin:14px 0 8px;overflow-wrap:anywhere}h2{font-size:18px;font-weight:650}header p{color:#baded2}p,small{color:#62746e}
+.values{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}.values span{display:block;color:#baded2;font-size:13px}.values strong{font-size:26px;font-weight:500}
+.bar{height:5px;background:#40665c;border-radius:3px;margin:23px 0 0}.bar div{background:#ffbf77;border-radius:3px;height:100%}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px}.duo section{margin:0}
+.scroll{overflow:auto}table{font-size:14px;width:100%;border-collapse:collapse;white-space:nowrap;margin:14px 0 8px;text-align:right}td,th{padding:10px 12px;border-bottom:1px solid #e8ece6}th{font-size:13px;color:#617169;font-weight:500;background:#f6f7f2}td:first-child,th:first-child{text-align:left}tr:hover{background:#f4faf5}
+select,button,input{font:inherit;border-radius:8px;border:1px solid #cfd9d3;padding:6px 10px;background:white;color:var(--ink);max-width:100%}select,button{cursor:pointer}input{width:98px}
+button{background:var(--green);color:white;border-color:transparent}button:hover{background:#1d7966}button:disabled{opacity:.4;cursor:default}
+.chart{margin:10px 0;min-height:160px;display:grid;align-items:center}.chart svg{width:100%;height:auto;overflow:visible}.hint{font-size:13px;margin-top:9px}.legend{display:flex;gap:13px;flex-wrap:wrap}.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}.filters{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+@media(max-width:760px){main{padding:0 11px;margin:10px auto}header,section{padding:17px 15px}h1{font-size:26px}.values{grid-template-columns:repeat(2,1fr)}.values strong{font-size:22px}.duo{grid-template-columns:minmax(0,1fr)}.chart{min-height:120px}th,td{padding:8px}.top{font-size:12px}}
+</style>
+<main>
+<header>
+<div class="top"><span><span class="mark">✡</span>吃棋　/　<span id="stage">M3 自我对弈</span></span><span id="time"></span></div>
+<h1 id="title"></h1><p id="config"></p>
+<div class="values" id="values"></div><div class="bar"><div id="progress"></div></div>
+</header>
+<section id="starts" hidden>
+<div class="line"><h2>劣势起步与搜索深度</h2><small id="start-count"></small></div>
+<div id="head-to-head" hidden>
+<p id="candidate-note" class="hint"></p>
+<div class="scroll"><table><thead><tr><th>双方每步模拟</th><th>标准胜 / 平 / 负</th><th>复测胜 / 平 / 负</th><th>合并得分率</th><th>执黑胜</th><th>执白胜</th><th>被提 12+ 子</th></tr></thead><tbody id="h2h"></tbody></table></div>
+</div>
+<p id="depth-summary" class="hint"></p>
+<div class="scroll"><table><thead><tr><th>批次</th><th>起点</th><th>平均已下</th><th>平均落后</th><th>劣势方胜 / 平 / 负</th><th>新决策</th><th id="short-depth">前段</th><th id="full-depth">全程</th><th>搜得更深</th></tr></thead><tbody id="depth"></tbody></table></div>
+<p class="hint">同一次搜索中，分别记录两个模拟预算下最深路径走完的手数，再对各决策取平均。一串连跳结束后才算走完一手。训练从历史局面接着走，原棋谱只恢复盘面和禁重历史，不重复计算样本。训练胜负含自我对弈和探索，固定题成绩见下表。</p>
+</section>
+<section id="recovery" hidden>
+<div class="line"><h2>执白中盘与反击</h2><small id="recovery-tag"></small></div>
+<p class="hint" id="recovery-explain"></p>
+<div class="scroll"><table><thead><tr><th>步数</th><th>开局</th><th>执白胜</th><th>白 120 手分差</th><th>白 180 手分差</th><th>白终局分差</th><th>120 手落后翻盘</th><th>被提 12+ 子</th></tr></thead><tbody id="white-games"></tbody></table></div>
+<p class="hint">白方分差为候选执白各局的平均面积分差，正数表示领先。翻盘列按双方换色的全部对局计算，分母为候选在第 120 手落后 5 到 30 分的局数。被提按任一手损失至少 12 子计，每局至多一次。</p>
+<div class="line" style="margin-top:18px"><h2>从同一批劣势局面续下</h2><small>保留历史盘面和轮到谁走</small></div>
+<div class="scroll"><table><thead><tr><th>步数</th><th>模拟</th><th>翻盘 / 局数</th><th>执白翻盘</th><th>执黑翻盘</th><th>起始分差</th><th>180 手分差</th><th>终局分差</th><th>被提 12+ 子</th></tr></thead><tbody id="restarts"></tbody></table></div>
+<p class="hint">从固定的两组换色赛中，取第 120 手落后 5 到 30 分的全部局面。各版面对同一冻结对手，双方模拟次数相同。分差均从候选方角度计算。棋谱库提供整局下载，前 120 手一致。此项不参与晋级。</p>
+<div id="compare-box" hidden>
+<div class="line" style="margin-top:18px"><h2>逐局对比翻盘变化</h2><select id="compare" aria-label="选择续弈对照"></select></div>
+<p id="flip-summary" class="hint"></p>
+<div class="scroll"><table><thead><tr><th>题号</th><th>执色</th><th>起始分差</th><th>原终局分差</th><th>新终局分差</th><th>胜负变化</th><th>下载棋谱</th></tr></thead><tbody id="flips"></tbody></table></div>
+</div>
+<h2 style="margin-top:18px">多步保气与专项练习</h2>
+<div class="scroll"><table><thead><tr><th>步数</th><th>白棋建议走法</th><th>追分建议走法</th><th>首选危险走法</th><th>首选可防走法</th><th>旧赛搜索后仍有风险</th></tr></thead><tbody id="exercises"></tbody></table></div>
+<p class="hint">前四列只看神经网络在整局留出的诊断题上的首选，建议走法是局部判断。多步保气检查对方能否先紧气，随后无论怎样防守都能落子提走至少 12 子。未确认的走法不计入两类。末列只用此前的比赛棋谱，每次决策搜索 16 次，关闭训练提示和收官保护。走完整手后仍允许立即被提或遭遇上述威胁均记作风险。</p>
+</section>
+<section id="closing" hidden>
+<div class="line"><h2>强强对局收官</h2><small id="closing-pool"></small></div>
+<p class="hint" id="closing-lead"></p>
+<div class="scroll"><table><thead><tr><th>候选 / 对手</th><th>开局</th><th>胜 / 平 / 负</th><th>无效停着</th><th>涉及局数</th><th>连续误停</th><th>领先后取胜</th><th>提前双停胜</th><th>平均手数</th></tr></thead><tbody id="finishes"></tbody></table></div>
+<p class="hint" id="closing-note"></p>
+<p class="hint">无效停着指本可落子扩大面积分差，且对手下一手无法靠落子提走至少 20 子，却主动停着。排除已确认获胜的停着和最后一手。这是复盘筛选条件，不能证明某一步必错。连续误停统计同一方相邻的两手都符合条件的次数。</p>
+<div id="phase-box" hidden>
+<div class="line" style="margin-top:18px"><h2>执黑与执白的分差</h2><select id="phase-match" aria-label="选择强手对局"></select></div>
+<div class="scroll"><table><thead id="phase-head"></thead><tbody id="phase-rows"></tbody></table></div>
+<p class="hint" id="phase-note"></p>
+</div>
+<h2 style="margin-top:18px">旧局面再下</h2>
+<div class="scroll"><table><thead><tr><th>步数</th><th>网络首选停着</th><th>网络首选建议落点</th><th>旧赛搜索停着</th><th>旧赛走完一手分差提高</th></tr></thead><tbody id="closing-probes"></tbody></table></div>
+<p class="hint">前两列使用从历史训练棋谱中按整局留出的优势收官题。建议落点包括扩大分差和全盘占优时压缩对手入侵空间。后两列来自历史两组强手赛的无效停着局面，逐题搜索 16 次，走完整手，关闭收官保护。两套题均未加入本轮专项训练。</p>
+</section>
+<section id="practice" hidden>
+<div class="line"><h2>历史对手与专项训练</h2><small id="practice-delta"></small></div>
+<p class="hint">训练时新版探索不同走法，历史模型冻结。胜负按新版执棋方计算，不能直接与正式换色选拔比较。</p>
+<div class="scroll"><table><thead><tr><th>批次</th><th>训练后步数</th><th>自我对局</th><th>历史对手</th><th>新版执黑 / 白</th><th>胜 / 平 / 负</th></tr></thead><tbody id="partners"></tbody></table></div>
+<h2 style="margin-top:18px">保气与主动停着</h2>
+<div class="scroll"><table><thead><tr><th>步数</th><th>保气题排错</th><th>主动停着题排错</th><th>旧赛再遇大提子风险</th><th>旧赛再次停着</th></tr></thead><tbody id="drills"></tbody></table></div>
+<p class="hint">四列都以错误越少越好。前两列对比网络给危险走法或停着的分数和安全走法的最高分。后两列用旧赛错题，关闭保护进行 16 次搜索。大提子按一次至少 20 子统计，主动停着题均能安全落子增加面积分差。</p>
+</section>
+<section id="m4" hidden>
+<div class="line"><h2>收官训练</h2><small id="extra"></small></div>
+<p class="hint" id="delta"></p>
+<div class="scroll"><table><thead><tr><th>更新步数</th><th>跟停胜时首选停着</th><th>跟停负时误停</th><th>胜题正确率</th><th>负题误停率</th></tr></thead><tbody id="replies"></tbody></table></div>
+<p class="hint">按历史自我对局分组留出诊断题。这里只看网络在合法动作中的首选，不用搜索和收官保护。跟停负题均有其他合法选择。</p>
+<div id="exam-box" hidden><h2 style="margin-top:20px">旧比赛局面复测</h2>
+<div class="scroll"><table><thead><tr><th>更新步数</th><th>首选跟停胜</th><th>首选误停负</th><th>搜索跟停胜</th><th>搜索误停负</th></tr></thead><tbody id="exam"></tbody></table></div>
+<p class="hint">每局取第一次实际跟停可胜的机会。反例取中盘后假设领先方停一手的局面。每题搜索 16 次，关闭收官保护。</p></div>
+<div id="duel-box" hidden><h2 style="margin-top:20px">新旧权重直接交手</h2>
+<div class="scroll"><table><thead><tr><th>候选步数</th><th>对手步数</th><th>胜 / 平 / 负</th><th>候选得分率</th><th>双停</th><th>被大提局数</th><th>无效停着次数</th><th>结果</th></tr></thead><tbody id="duels"></tbody></table></div>
+<p class="hint">双方都启用收官保护。晋级至少需要 20 对换色开局、每步 16 次模拟，得分率不低于 55%，诊断胜题正确率不低于 90%，负题误停率不高于 5%。</p></div>
+</section>
+<div class="duo">
+<section>
+<div class="line"><h2>训练误差</h2><select id="metric" aria-label="误差类型"><option value="policy">策略交叉熵</option><option value="outcome">胜负均方误差</option><option value="margin">分差均方误差</option><option value="ownership">归属均方误差</option></select></div>
+<div id="loss" class="chart"></div><p class="hint" id="caption"></p>
+</section>
+<section>
+<div class="line"><h2>走法分布</h2><span id="key" class="legend"></span></div>
+<div id="play" class="chart"></div><p class="hint">每一跳和结束连跳分别计为一次决策。每一列代表一批自我对弈。</p>
+</section>
+</div>
+<section><div class="line"><h2>换色测试</h2><small>胜 1 分，平 0.5 分。步数 0 表示初始网络。</small></div>
+<div class="scroll"><table><thead><tr><th>对手</th><th>搜索</th><th>步数</th><th>模拟</th><th>局数</th><th>胜 / 平 / 负</th><th>得分率</th><th>被大提局数</th><th>无效停着次数</th><th>双停</th><th>错失即胜</th><th>执黑胜</th><th>执白胜</th></tr></thead><tbody id="arena"></tbody></table></div>
+<p class="hint">错失即胜统计能跟停获胜却最终战平或落败的局数，横线表示尚未复核。所有成绩均为原始实战。短测复用长测前面的开局，请分开比较，不要累计。</p></section>
+<section><div class="line"><h2>每批训练记录</h2><small id="foot"></small></div>
+<div class="scroll"><table><thead><tr><th>批次</th><th>局数</th><th>黑胜 / 平 / 白胜</th><th>双停</th><th>到上限</th><th>平均手数</th><th>每局落子</th><th>每局跳数</th><th>累计更新</th><th>策略损失</th></tr></thead><tbody id="waves"></tbody></table></div></section>
+<section><div class="line"><h2>棋谱库</h2><div class="filters">
+<select id="source" aria-label="对局来源"><option value="-1">训练对局</option></select>
+<select id="reason" aria-label="结束原因"><option value="">所有结局</option><option value="passes">双方停着</option><option value="limit">手数上限</option></select>
+<input id="game" type="number" placeholder="局号" min="1" aria-label="局号"></div></div>
+<div class="scroll"><table><thead><tr><th>局号</th><th>批次 / 执色</th><th>手数</th><th>黑分</th><th>白分</th><th>结果</th><th>终局</th><th>复盘</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="line"><small id="count"></small><div><button id="prev">上一页</button> <button id="next">下一页</button></div></div>
+<p class="hint">下载棋谱后，在「吃棋.html」中导入复盘。本页保留最近 2,000 局自我对弈和换色测试棋谱，所有已入库棋谱可在训练菜单导出。</p></section>
+</main>
+<script>
+const data=/*PAYLOAD*/, {status:s,metrics:m,arenas}=data, c=s.config
+const $=id=>document.getElementById(id),fmt=x=>Number(x||0).toLocaleString("zh-CN"),pct=x=>(x*100).toFixed(1)+"%"
+const types=["落子","移动","跳跃","停着","停跳"], colors=["#167463","#e0a053","#7e93b1","#ca685a","#b7c8bb"]
+const labels={complete:"已完成",paused:"已暂停",running:"训练中",interrupted:"可恢复",ready:"准备就绪"}
+const td=arr=>"<tr>"+arr.map(x=>"<td>"+x+"</td>").join("")+"</tr>"
+$("time").textContent=labels[s.status]+"　"+new Date(s.updated*1000).toLocaleString("zh-CN",{hour12:false})
+$("title").textContent=s.name
+$("config").textContent=[c.tier,fmt(s.parameters)+" 参数",c.actors+" 局并行","每次搜索 "+c.simulations+" 次模拟",c.maxTurns+" 手上限"].join("　·　")
+$("values").innerHTML=[["已入库对局",fmt(s.done)+" / "+fmt(c.games)],["训练决策样本",fmt(s.decisions)],["参数更新",fmt(s.updates)],["累计用时",Math.floor((s.seconds||0)/60)+" 分 "+Math.floor((s.seconds||0)%60)+" 秒"]].map(([a,b])=>"<div><span>"+a+"</span><strong>"+b+"</strong></div>").join("")
+$("progress").style.width=pct((s.done||0)/c.games)
+$("foot").textContent="已完成 "+m.length+" 批　·　按双停结束 "+fmt((s.done||0)-(s.limits||0))+" 局"
+$("waves").innerHTML=m.map(d=>td([d.round,d.records,[d.black,d.draws,d.white].join(" / "),d.records-d.limits,d.limits,(d.turns/d.records).toFixed(1),(d.counts[0]/d.records).toFixed(1),(d.counts[2]/d.records).toFixed(1),fmt(d.step),d.policy.toFixed(4)])).join("")
+const opponents={random:"随机",greedy:"贪心",heuristic:"启发式",uct:"UCT",mcts:"人工引导 MCTS"}
+$("arena").innerHTML=arenas.map((a,i)=>{
+  const mode=a.mode==="guarded"?"收官保护":a.inherited?"原始 · 旧赛":"原始"
+  $("source").add(new Option(opponents[a.opponent]+" · "+mode+" · "+a.step+" 步 · "+a.simulations+" 模拟 · "+2*a.pairs+" 局",i))
+  return td([opponents[a.opponent],mode,a.step,a.simulations,2*a.pairs,[a.wins,a.draws,a.losses].join(" / "),pct(a.score),a.gamesWithBigLoss??"—",a.student?.avoidable??"—",a.ended??"—",a.missed??"—",a.blackWins,a.whiteWins])
+}).join("")||'<tr><td colspan="13">暂无测试记录</td></tr>'
+if(c.m4){
+  const base=c.m4,delta=s.done-base.parentGames
+  $("stage").textContent="M4 自我对弈"
+  $("m4").hidden=false
+  $("extra").textContent="在任模型 "+fmt(data.champion)+" 步　·　最新训练 "+fmt(s.updates)+" 步"
+  $("delta").textContent="继承 "+base.parent+" 的 "+fmt(base.parentGames)+" 局。M4 新增 "+fmt(delta)+" 局，更新 "+fmt(s.updates-base.parentStep)+" 步，双停 "+fmt(delta-(s.limits-base.parentLimits))+" 局。"
+  $("replies").innerHTML=m.filter(a=>a.winReplies!=null).map(a=>td([a.step,a.winTaken+" / "+a.winReplies,a.loseTaken+" / "+a.loseReplies,a.winReplies?pct(a.winTaken/a.winReplies):"—",a.loseReplies?pct(a.loseTaken/a.loseReplies):"—"])).join("")
+  if(data.exam?.length){
+    $("exam-box").hidden=false
+    $("exam").innerHTML=data.exam.map(a=>td([a.step,a.priorWon+" / "+a.winReplies,a.priorLost+" / "+a.loseReplies,a.searchWon+" / "+a.winReplies,a.searchLost+" / "+a.loseReplies])).join("")
+  }
+  if(data.duels?.length){
+    $("duel-box").hidden=false
+    $("duels").innerHTML=data.duels.map((a,i)=>{
+      const mode=(a.inherited?"旧赛 · ":"")+(a.defense?"防守对照":a.fresh?"新开局复测":a.comparison?"历史对照":"选拔")
+      $("source").add(new Option(mode+" · "+a.step+" 对 "+a.incumbent+" · "+a.simulations+" 模拟 · "+2*a.pairs+" 局",arenas.length+i))
+      return td([a.step+" · "+a.simulations+" 模拟",a.incumbent,[a.wins,a.draws,a.losses].join(" / "),pct(a.score),a.ended,a.gamesWithBigLoss??"—",a.student?.avoidable??"—",a.inherited?mode:a.defense||a.comparison?mode+" · 不晋级":a.promoted?"候选晋级":"保留在任"])
+    }).join("")
+  }
+}
+if(c.practice) {
+  $("stage").textContent="M4 混合训练"
+  $("practice").hidden=false
+  const added=m.filter(d=>d.matches&&d.step>c.practice.step)
+  if(c.starts){
+    $("starts").hidden=false
+    const direct=(data.duels||[]).filter(a=>a.incumbent===c.closing.anchor&&a.step===s.latest?.step&&!a.defense)
+    const paired=direct.filter(a=>!a.fresh).map(a=>[a,direct.find(b=>b.fresh&&b.simulations===a.simulations&&b.pairs===a.pairs)]).filter(z=>z[1]).sort((x,y)=>x[0].simulations-y[0].simulations)
+    if(paired.length){
+      $("head-to-head").hidden=false
+      const t=direct.find(a=>!a.comparison&&!a.fresh)
+      $("candidate-note").textContent=fmt(s.latest.step)+" 步对 "+fmt(c.closing.anchor)+" 步。"+(t?"正式选拔采用 "+t.simulations+" 次模拟的标准组，得分率 "+pct(t.score)+"。"+(t.promoted?"候选晋级。":"保留原冠军。"):"本表仅作对照。")+"合并成绩仅供观察。"
+      const result=a=>[a.wins,a.draws,a.losses].join(" / ")
+      $("h2h").innerHTML=paired.map(([a,b])=>td([a.simulations,result(a),result(b),((a.score+b.score)*50).toFixed(2)+"%",(a.blackWins+b.blackWins)+" / "+2*a.pairs,(a.whiteWins+b.whiteWins)+" / "+2*a.pairs,a.loss12==null||b.loss12==null?"—":(a.loss12+b.loss12)+" / "+4*a.pairs])).join("")
+    }
+    const rows=added.filter(a=>a.depth)
+    const sum=(field,k)=>rows.reduce((n,r)=>n+(r[field]?.[k]??0),0)
+    const n=sum("depth","roots"), games=sum("restarts","games")
+    const short=c.starts.previousSimulations, full=c.simulations
+    $("start-count").textContent="劣势起步 "+fmt(games)+" 局　·　空盘 "+fmt(rows.reduce((n,r)=>n+r.records,0)-games)+" 局"
+    $("short-depth").textContent=short+" 次 · 手"
+    $("full-depth").textContent=full+" 次 · 手"
+    $("depth-summary").textContent=n?"共 "+fmt(n)+" 次新决策，平均最深路径从 "+(sum("depth","short")/n).toFixed(2)+" 手增至 "+(sum("depth","full")/n).toFixed(2)+" 手，"+pct(sum("depth","deeper")/n)+" 的决策看得更远。已排除 "+fmt(sum("restarts","offset"))+" 个原棋谱动作。":"等待第一批完成"
+    $("depth").innerHTML=rows.map(r=>{
+      const a=r.restarts,b=r.depth
+      return td([r.round,a?"劣势 "+a.games+" 局":"空盘 "+r.records+" 局",a?(a.turn/a.games).toFixed(1)+" 手":"—",a?(a.behind/a.games).toFixed(1)+" 分":"—",a?[a.wins,a.draws,a.games-a.wins-a.draws].join(" / "):"—",fmt(b.roots),(b.short/b.roots).toFixed(2),(b.full/b.roots).toFixed(2),pct(b.deeper/b.roots)])
+    }).join("")
+  }
+  if(c.closing){
+    $("stage").textContent="M4 混合训练 · 强手收官"
+    $("closing").hidden=false
+    $("closing-pool").textContent="历史对手 "+[...new Set(c.practice.schedule)].map(fmt).join("、")+" 步"
+    $("closing-lead").textContent="本轮从 "+fmt(c.practice.step)+" 步续训，当前在任 "+fmt(data.champion)+" 步。比较同一对手、同一组开局的换色赛。双方均启用相同的收官保护，未使用训练时的落子提示。"
+    $("closing-note").textContent="领先后取胜统计下完第 "+Math.floor(c.maxTurns*.8)+" 手时领先至少 10 分并最终获胜的局数 / 当时领先至少 10 分的局数。提前双停胜仅计第 "+c.maxTurns+" 手之前双停获胜。横线表示尚未复核。"
+    const ordered=[...data.duels].filter(a=>!a.defense).sort((a,b)=>a.incumbent-b.incumbent||Number(a.fresh)-Number(b.fresh)||a.step-b.step)
+    $("finishes").innerHTML=ordered.map(a=>td([a.step+" / "+a.incumbent,a.simulations+" 模拟 · "+(a.fresh?"复测":"标准")+(a.inherited?" · 旧赛":""),[a.wins,a.draws,a.losses].join(" / "),a.student?.avoidable??"—",a.passGames??"—",a.repeatPass??"—",a.lateLead==null?"—":a.converted+" / "+a.lateLead,a.earlyWins??"—",a.turns?(a.turns/(2*a.pairs)).toFixed(1):"—"])).join("")
+    const phases=ordered.filter(a=>a.phases?.length).reverse()
+    if(phases.length){
+      $("phase-box").hidden=false
+      phases.forEach((a,i)=>$("phase-match").add(new Option(a.step+" 对 "+a.incumbent+" · "+a.simulations+" 模拟 · "+(a.fresh?"复测":"标准")+" · "+2*a.pairs+" 局",i)))
+      $("phase-match").value=String(Math.max(0,phases.findIndex(a=>!a.comparison&&!a.inherited)))
+      function showMargins(){
+        const a=phases[Number($("phase-match").value)]
+        $("phase-head").innerHTML="<tr><th>候选方</th>"+a.phases.map(p=>"<th>第 "+p.turn+" 手</th>").join("")+"<th>终局胜 / 局数</th></tr>"
+        $("phase-rows").innerHTML=["black","white"].map(side=>td([side==="black"?"执黑":"执白",...a.phases.map(p=>{
+          const diff=p[side].margin/a.pairs
+          return (diff>0?"+":"")+diff.toFixed(1)
+        }),a[side+"Wins"]+" / "+a.pairs])).join("")
+        $("phase-note").textContent="表中为候选方当时的平均面积分差，正数表示领先。提前结束的棋局沿用终局分差。共 "+a.ended+" 局双停，其中 "+a.forcedEndings+" 局的负方停着时已无其他合法动作。"
+      }
+      $("phase-match").onchange=showMargins
+      showMargins()
+    }
+    $("closing-probes").innerHTML=[...(data.baseline||[]),...added].map(r=>{
+      const q=data.positions?.find(e=>e.step===r.step)
+      return td([fmt(r.step),r.closePasses+" / "+r.closeCases,r.closeGains+" / "+r.closeCases,q?.finishCases?q.finishPasses+" / "+q.finishCases:"—",q?.finishCases?q.finishGains+" / "+q.finishCases:"—"])
+    }).join("")
+  }
+  if(c.recovery){
+    $("stage").textContent=c.starts?"M4 混合训练 · 劣势起步":"M4 混合训练 · 中盘与反击"
+    const benchmark=c.starts?.benchmark??c.closing.anchor
+    $("recovery").hidden=false
+    $("recovery-tag").textContent="训练至 "+fmt(s.updates)+" 步　·　在任 "+fmt(data.champion)+" 步"
+    $("recovery-explain").textContent="对手固定为第 "+fmt(benchmark)+" 步。先对照同一组开局和执色，再比较同一劣势局面的处理。横线表示尚未复核。"
+    const diff=n=>n==null?"—":(n>0?"+":"")+n.toFixed(1),rate=(a,b)=>a==null?"—":a+" / "+b
+    const opponents=data.duels.filter(a=>a.incumbent===benchmark&&!a.defense&&a.simulations===16).sort((a,b)=>Number(a.fresh)-Number(b.fresh)||a.step-b.step)
+    $("white-games").innerHTML=opponents.map(a=>td([fmt(a.step),(a.fresh?"复测":"标准")+(a.inherited?" · 旧赛":""),rate(a.whiteWins,a.pairs),...[1,2,4].map(k=>diff(a.phases?a.phases[k].white.margin/a.pairs:null)),rate(a.reversed,a.behind),a.loss12??"—"])).join("")
+    $("restarts").innerHTML=data.restarts.map((a,i)=>{
+      $("source").add(new Option("劣势续弈 · "+a.step+" 对 "+a.reference+" · "+a.simulations+" 模拟 · "+a.games+" 局",arenas.length+data.duels.length+i))
+      return td([fmt(a.step),a.simulations,rate(a.wins,a.games),rate(a.whiteWins,a.white),rate(a.wins-a.whiteWins,a.games-a.white),diff(a.initial),diff(a.turn180),diff(a.final),a.largeLoss])
+    }).join("")
+    if(data.comparisons?.length){
+      $("compare-box").hidden=false
+      const games=id=>data.matches[arenas.length+data.duels.length+Number(id)]
+      for(const [i,z] of data.comparisons.entries()){
+        const a=data.restarts[z.before],b=data.restarts[z.after]
+        $("compare").add(new Option(a.step+" → "+b.step+" 步 · "+b.simulations+" 次模拟",i))
+      }
+      $("compare").value=String(data.comparisons.length-1)
+      function showFlips(){
+        const z=data.comparisons[Number($("compare").value)]
+        $("flip-summary").textContent="由未胜变为胜 "+z.gained.length+" 局，原先赢下而新版未赢 "+z.lost.length+" 局。下表列出这些变化。"
+        const margin=g=>(g.summary.blackScore-g.summary.whiteScore)*(g.color===1?1:-1)
+        $("flips").innerHTML=[...z.gained,...z.lost].map(k=>{
+          const a=games(z.before)[k],b=games(z.after)[k]
+          const buttons=[[z.before,"旧版"],[z.after,"新版"]].map(([id,name])=>'<button data-set="'+id+'" data-game="'+k+'">'+name+'</button>').join(" ")
+          return td([k+1,a.color===1?"黑":"白",diff(b.startMargin),diff(margin(a)),diff(margin(b)),z.gained.includes(k)?"新增胜局":"失去胜局",buttons])
+        }).join("")||'<tr><td colspan="7">没有胜局变化</td></tr>'
+      }
+      $("flips").onclick=e=>{
+        if(!e.target.matches("button"))return
+        const {set,game}=e.target.dataset,a=data.restarts[set]
+        download(games(set)[game],"step"+a.step+"-sim"+a.simulations)
+      }
+      $("compare").onchange=showFlips
+      showFlips()
+    }
+    $("exercises").innerHTML=[...(data.baseline||[]),...added].map(a=>{
+      const q=data.positions?.find(e=>e.step===a.step)
+      return td([fmt(a.step),rate(a.whiteMidTop,a.whiteMidCases),rate(a.counterTop,a.counterCases),rate(a.trapBad,a.trapCases),rate(a.trapTop,a.trapCases),rate(q?.threatRisk,q?.threatCases)])
+    }).join("")
+  }
+  $("practice-delta").textContent="从 "+fmt(c.practice.step)+" 步继续　·　新增 "+fmt(s.done-c.practice.start)+" 局　·　更新 "+fmt(s.updates-c.practice.step)+" 步"
+  $("partners").innerHTML=added.map(d=>{
+    const [opp,z]=Object.entries(d.matches).find(([k])=>k!=="0")??["—",null]
+    return td([d.round,fmt(d.step),d.matches["0"]?.games||0,opp,z?z.black+" / "+z.white:"—",z?[z.wins,z.draws,z.losses].join(" / "):"—"])
+  }).join("")
+  $("drills").innerHTML=[...(data.baseline||[]),...added].map(r=>{
+    const q=data.positions?.find(e=>e.step===r.step)
+    return td([fmt(r.step),r.defenseErrors+" / "+r.defenseTests,r.firstPassErrors+" / "+r.firstPassTests,q?q.unsafe+" / "+q.riskCases:"—",q?q.passChosen+" / "+q.passCases:"—"])
+  }).join("")
+  $("delta").textContent+=" 其中前 "+fmt(c.practice.start-c.m4.parentGames)+" 局来自上一轮 M4。"
+}
+$("key").innerHTML=types.map((t,i)=>'<small><i style="background:'+colors[i]+'"></i>'+t+'</small>').join("")
+function plot(id,bars){
+  if(!m.length){$(id).textContent="等待第一批完成";return}
+  const vals=bars?[0,1]:m.map(r=>r[$("metric").value])
+  const hi=Math.max(...vals),lo=Math.min(...vals),range=hi-lo||1
+  const x=i=>55+382*(i+.5)/m.length,y=v=>hi===lo?96:174-(v-lo)*150/range
+  let svg='<svg viewBox="0 0 450 208" font-size="12" fill="#64746f">'
+  for(let i=0;i<=4;i++){
+    let v=lo+(hi-lo)*i/4,h=174-i*37.5
+    svg+='<path d="M55 '+h+' H442" stroke="#e0e7df"/><text x="47" y="'+(h+4)+'" text-anchor="end">'+(bars?Math.round(v*100)+"%":v.toFixed(3))+'</text>'
+  }
+  if(!bars) {
+    svg+='<polyline fill="none" stroke="#167463" stroke-width="2.5" points="'+vals.map((v,i)=>x(i)+","+y(v)).join(" ")+'"/>'
+    $("caption").textContent="第一批 "+vals[0].toFixed(4)+"　·　最近一批 "+vals.at(-1).toFixed(4)+"　·　横轴为批次"
+  }
+  m.forEach((d,i)=>{
+    if(i%Math.ceil(m.length/12)===0)svg+='<text x="'+x(i)+'" y="196" text-anchor="middle">'+d.round+'</text>'
+    if(!bars)svg+='<circle r="4" fill="#167463" cx="'+x(i)+'" cy="'+y(vals[i])+'"><title>第 '+d.round+' 批　'+vals[i].toFixed(5)+'</title></circle>'
+    else{
+      const sum=d.counts.reduce((a,b)=>a+b),w=Math.min(54,286/m.length)
+      let top=174
+      d.counts.forEach((n,j)=>{
+        let h=150*n/sum;top-=h
+        svg+='<rect x="'+(x(i)-w/2)+'" width="'+w+'" height="'+h+'" y="'+top+'" fill="'+colors[j]+'"><title>'+types[j]+'　'+pct(n/sum)+'</title></rect>'
+      })
+    }
+  })
+  $(id).innerHTML=svg+"</svg>"
+}
+plot("loss",false);plot("play",true)
+$("metric").onchange=()=>plot("loss",false)
+let page=0,visible=[]
+function refresh(){
+  const source=Number($("source").value),num=Number($("game").value),reason=$("reason").value
+  const rows=(source<0?data.records:data.matches[source]).filter(r=>(!num||r.id+1===num)&&(!reason||r.summary.reason===reason))
+  visible=rows.slice(page*10,page*10+10)
+  $("rows").innerHTML=visible.map((r,i)=>{
+    const z=r.summary
+    const detail=r.start?" · "+r.start.turn+" 手起 · "+(r.start.side===1?"黑":"白")+"落后 "+r.start.behind+" 分":""
+    const origin=r.teacher?"对 "+r.teacher+" · 新版执"+(r.student===1?"黑":"白"):"第 "+r.wave+" 批"
+    const prefix=r.startMargin==null?"":(r.sourceFile.includes("-fresh")?"复测":"标准")+"第 "+(r.sourceId+1)+" 局 · 落后 "+(-r.startMargin)+" 分 · "
+    return td([r.id+1,source<0?origin+detail:prefix+(source>=arenas.length?"候选":c.tier)+(r.color===1?" 执黑":" 执白"),z.turns,z.blackScore,z.whiteScore,["平局","黑胜","白胜"][z.winner],z.reason==="limit"?"手数上限":"双方停着",'<button data-id="'+i+'">下载</button>'])
+  }).join("")
+  $("count").textContent=fmt(rows.length)+" 局　·　第 "+(page+1)+" / "+Math.max(1,Math.ceil(rows.length/10))+" 页"
+  $("prev").disabled=!page;$("next").disabled=(page+1)*10>=rows.length
+}
+for(const key of ["source","game","reason"])$(key).oninput=()=>{page=0;refresh()}
+$("prev").onclick=()=>{page--;refresh()};$("next").onclick=()=>{page++;refresh()}
+$("rows").onclick=e=>{
+  if(!e.target.matches("button"))return
+  download(visible[Number(e.target.dataset.id)],$("source").value==="-1"?"self":"arena"+$("source").value)
+}
+function download(r,tag){
+  const a=document.createElement("a")
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({format:"chiqi/1",maxTurns:c.maxTurns,actions:r.actions})],{type:"application/json"}))
+  a.download=s.name+"-"+tag+"-"+(r.id+1)+".json"
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+refresh()
+</script>
+</html>

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>吃棋 · Terra 与 Luna 规模对照</title>
+<style>
+:root{--ink:#173c35;--slate:#536e67;--pine:#0f6c58;--terra:#ab5626;--rule:#dbe4db;--pale:#edf3ed;--luna:#32668a}
+*{box-sizing:border-box}
+body{background:#f4f5ef;color:var(--ink);margin:0;font:15px/1.7 "Microsoft YaHei UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;margin:auto;padding:25px 26px 60px}
+nav,footer,.line,.keys,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{margin-bottom:20px;font-size:14px}
+a{color:var(--pine);text-underline-offset:4px}
+nav b{letter-spacing:2px}h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,43px);line-height:1.3;margin:12px 0;font-weight:650;letter-spacing:-.8px}
+h2{font-size:22px;line-height:1.45}h3{font-size:17px;margin:6px 0}
+header,section{border-radius:18px;padding:26px 30px;background:white;border:1px solid var(--rule);margin:0 0 20px}
+header{background:#143e35;color:white;padding:29px 32px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+header p{color:#d2e6dd;max-width:650px}header strong{color:#fcd59c}
+#headline{font-weight:600;color:#f6cd91;letter-spacing:.8px;font-size:13px}
+#ratio{border-left:1px solid #457068;padding:10px 30px 10px 38px}
+#ratio b{font-size:39px;display:block;line-height:1.35}
+#ratio small{color:#c0d9d0}
+small,.note{font-size:13px;color:var(--slate)}.note{margin-top:10px}
+.eyebrow{font-size:12px;color:var(--pine);font-weight:700;letter-spacing:2px;margin-bottom:4px}
+.keys{font-size:14px;justify-content:flex-start;gap:24px}
+.l{color:var(--luna)}.t{color:var(--terra)}.keys b:before,.dot{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:7px}
+#stages{display:flex;background:var(--pale);border-radius:11px;padding:4px;margin:18px 0 10px;gap:4px}
+button,select{color:var(--ink);background:white;border:1px solid #cddcd4;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:#f3f9f5;border-color:#81a89b}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #e2ac5b;outline-offset:2px}
+#stages button{flex:1;font-size:14px;white-space:nowrap;padding:9px;border:0;background:transparent}
+#stages button[aria-pressed=true],button.active{color:white;background:var(--pine)}
+#sub{font-size:14px;color:var(--slate);min-height:24px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 10px}
+.tile{padding:17px 19px 16px;border:1px solid var(--rule);background:#fafbf8;border-radius:12px}
+.tile p{font-size:13px;color:var(--slate)}
+.numbers{display:flex;align-items:baseline;gap:15px;margin:8px 0 10px;font-weight:600}
+.numbers b{font-size:29px;line-height:1.3}.numbers i{font-size:13px;font-style:normal;font-weight:400;color:var(--slate)}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px}
+.track{flex:1;background:#e4ebe5;height:7px;border-radius:5px;overflow:hidden}
+.track i{height:100%;display:block;background:currentColor;border-radius:5px}
+table{font-size:14px;border-collapse:collapse;width:100%;margin:12px 0}
+th,td{text-align:right;border-bottom:1px solid #e2e9e2;padding:9px 11px;vertical-align:middle}
+td:first-child,th:first-child{text-align:left}th{background:#f5f7f3;color:var(--slate);font-weight:500}
+td:nth-child(2),td:nth-child(3){font-weight:600}
+#metrics td:nth-child(2),#cost td:nth-child(2){color:var(--luna)}
+#metrics td:nth-child(3),#cost td:nth-child(3){color:var(--terra)}
+td:last-child{font-size:13px;color:var(--slate)}
+summary{cursor:pointer;color:var(--pine);font-weight:600;padding-top:8px}
+.callout{border-left:3px solid #adbd9f;background:#f4f7f2;padding:12px 16px;font-size:14px;margin-top:14px}
+#strip{display:flex;overflow:hidden;border-radius:8px;height:13px;background:var(--pale);margin:10px 0 14px}
+#sets{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:16px 0}
+.set{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:8px}
+.set span{text-align:center;color:white;font:600 14px/26px system-ui;border-radius:4px}
+.dueltext{font-size:21px;margin:12px 0;font-weight:650}
+.toolbar{margin-top:15px;justify-content:flex-start;gap:9px}
+.toolbar button,.toolbar select{font-size:14px}
+.review{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:32px;margin-top:16px}
+#diagram{background:#f6f5ea;border-radius:16px;text-align:center;padding:6px}
+svg{display:block;width:100%;max-width:410px;margin:auto}
+#analysis{min-width:0}
+.move{padding:10px 0;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.move button{font-size:13px;flex-shrink:0}
+.move em{font-style:normal;font-weight:600}
+#analysis p{font-size:14px;margin:8px 0;color:var(--slate)}
+#analysis h3{font-size:20px}
+footer{font-size:13px;color:var(--slate);margin:10px}
+#case{min-width:0;flex:1}
+@media(max-width:780px){main{padding:14px}section,header{padding:20px}header{grid-template-columns:1fr}#ratio{display:none}.review{grid-template-columns:1fr;gap:14px}.tiles{grid-template-columns:1fr;gap:8px}.tile{padding:12px 15px}.tile h3{margin:0}.numbers{margin:6px 0}.bar{display:none}#stages{display:grid;grid-template-columns:1fr 1fr}#sets{grid-template-columns:1fr}#case{flex-basis:100%}th,td{padding:8px 4px;font-size:13px}td:last-child{font-size:12px}#diagram svg{max-width:325px}.line{gap:6px}h2{font-size:20px}#metrics td:last-child,#metrics th:last-child{display:none}.keys{gap:12px}.toolbar{gap:6px}.toolbar button,.toolbar select{padding:7px 10px}.review h3{font-size:17px}footer{margin:0}nav{gap:4px}}
+</style>
+<main>
+<nav><b>吃棋　/　M5</b><span id="links"></span></nav>
+<header><div><div id="headline"></div><h1>Terra 与 Luna 的同题对照</h1><p id="intro"></p></div><div id="ratio"></div></header>
+<section>
+<div class="line"><div><div class="eyebrow">01　专项评测</div><h2>扩容后，哪些着法变好了？</h2></div>
+<div class="keys"><b class="l">Luna 对照组</b><b class="t">Terra 扩容组</b></div></div>
+<div id="stages" role="group" aria-label="比较阶段">
+<button data-stage="initial">继承权重后</button><button data-stage="warm">相同历史数据</button><button data-stage="time">相同时间预算</button><button data-stage="final">相同更新步数</button>
+</div>
+<div id="sub" aria-live="polite"></div><div id="cards" class="tiles"></div>
+<div class="callout" id="diff"></div>
+<table id="metrics"></table>
+<p class="note">保气题检测对手能直接提走至少 12 子，或紧掉一口气后能在所有合法应手下提走至少 12 子的局面。检出范围有限，没检出仍可能有其他危险。续弈双方都启用收官保护，专项题关闭保护和训练提示。</p>
+<p class="note">残局从 160 盘历史对局的最后两至三手取题，考虑完整连跳和对方最佳应对。排除所有走法结果完全相同的题。相邻两手可能来自同一局，题数不能当成独立对局数。</p>
+</section>
+<section>
+<div class="eyebrow">02　直接交手</div><h2>相同开局，交换黑白</h2>
+<div id="duel"></div><div id="strip"></div><div id="sets"></div>
+<p id="duelnote" class="note"></p>
+</section>
+<section>
+<div class="eyebrow">03　复盘</div><h2>看同一局面，两边怎么下</h2>
+<div class="toolbar"><select aria-label="题型" id="kind"><option value="white298">白方第 298 手</option><option value="critical">残局胜负题</option><option value="exact">残局分差题</option><option value="threat">多步保气</option><option value="risk">直接提子风险</option><option value="restart">劣势续弈</option></select><select aria-label="题目" id="case"></select><button id="prev" aria-label="上题">←</button><button id="next" aria-label="下题">→</button></div>
+<div class="review"><div id="diagram"></div><div id="analysis"></div></div>
+<p class="note">棋盘显示落子前的局面。点击走法查看起点和终点，实心标记为终点。下载的 JSON 棋谱可在本地双人版导入。上方切换比较阶段后，本区同步变化。</p>
+</section>
+<section>
+<div class="eyebrow">04　成本与复核</div><h2>相同的起点，各自学习</h2>
+<div id="method"></div><table id="cost"></table>
+<p id="hardware" class="note"></p><div id="origin" class="callout"></div>
+<details><summary>查看实验边界与复核方式</summary><div id="notes"></div></details>
+</section>
+<footer><span>离线报告　·　不修改在任模型</span><span><a href="summary.json">实测数据</a>　<a href="audit.json">复核记录</a>　<a href="../../ai/m5/README.md">运行说明</a></span></footer>
+</main>
+<script>
+const {data:d,detail:h}=/*REPORT_DATA*/null
+const $=id=>document.getElementById(id)
+const put=(id,v)=>{$(id).innerHTML=v}
+const fmt=n=>n.toLocaleString('en-US')
+const fixed=n=>n.toFixed(2)
+const plus=v=>(v>0?'+':'')+v
+const ntime=t=>Math.floor(Math.round(t)/60)+' 分 '+Math.round(t)%60+' 秒'
+const link=(url,t)=>'<a href="'+url+'">'+t+'</a>'
+const table=(head,rows)=>'<thead><tr>'+head.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody>'
+const [a,b]=d.models
+const ratio=b.parameters/a.parameters
+const series=['Luna','Terra']
+const names=['l','t']
+const loc=i=>'../'+series[i]+'-'+d.label+'/'
+const idAt=(stage,i)=>series[i]+d.stages[stage][i]
+const snap=(i,step)=>d.models[i].snapshots.find(m=>m.step===step)
+let ids=[],current=[]
+put('links',series.map((s,i)=>link(loc(i)+'report.html',s+' 训练记录')).join('　'))
+put('headline',d.label+'　 /　每次决策 '+d.budget+' 次模拟　 /　300 手上限')
+put('ratio','<b>'+fixed(ratio)+' ×</b><small>Terra 参数量 / Luna</small>')
+put('intro','从同一个 Luna 冠军出发，分别完成 <strong>'+fmt(a.updates)+' 步</strong>更新。Terra 在 '+(d.duel.points.length*2)+' 局直接交手中取得 <strong>'+d.duel.matches.reduce((n,m)=>n+m.wins,0)+' 胜</strong>。下方可切换阶段并下载棋谱。')
+function card(title,caption,values,total){
+  const plots=values.map((v,i)=>'<div class="bar '+names[i]+'"><span>'+series[i]+'</span><div class="track"><i style="width:'+100*v/total+'%"></i></div></div>').join('')
+  return '<div class="tile"><h3>'+title+'</h3><p>'+caption+'</p><div class="numbers">'+values.map((v,i)=>'<b class="'+names[i]+'">'+v+'<i> / '+total+'</i></b>').join('')+'</div>'+plots+'</div>'
+}
+function update(stage){
+  document.querySelectorAll('[data-stage]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.stage===stage)))
+  const k=d.stages[stage]
+  ids=series.map((s,i)=>s+k[i])
+  const r=ids.map(id=>d.scores[id].restart)
+  const q=ids.map(id=>d.scores[id].exam)
+  const values=(arr,key)=>arr.map(x=>x[key])
+  const fields=(arr,key,denom)=>arr.map(x=>x[key]+' / '+x[denom])
+  const subtitles={
+    initial:'第 0 步。Luna 复用第 '+fmt(d.origin)+' 步冠军的同题续弈记录。Terra 刚完成扩容，尚未更新。',
+    warm:'各 '+k[0]+' 步，仅用相同的历史经验和教师目标。两组尚未生成自己的新对局。',
+    time:'同以 '+ntime(d.limit)+' 为限，取时间内最后一个已完成批次。'+d.stages.time.map((v,i)=>series[i]+' '+v+' 步（'+ntime(snap(i,v).seconds)+'）').join('，')+'。',
+    final:'各 '+k[0]+' 步，各 '+a.games+' 局。起点、对手与搜索预算一致，双方在训练中独立生成后续棋谱。'
+  }
+  $('sub').textContent=subtitles[stage]
+  put('cards',card('多步保气','未发现短期内必丢大棋群',q.map(x=>x.threats-x.unsafe),q[0].threats)
+    +card('劣势翻盘','第 120 手落后，最终取胜',values(r,'wins'),r[0].games)
+    +card('残局最优','最佳应对下，所选走法分差最优',values(q,'optimal'),q[0].distinct))
+  const paired=(name,vals,extra)=>name+'中仅 Terra '+extra+' '+vals.filter(([l,t])=>t&&!l).length+' '+(name==='续弈'?'局':'题')+'，仅 Luna '+extra+' '+vals.filter(([l,t])=>l&&!t).length+' '+(name==='续弈'?'局':'题')
+  const v=h.starts.map((s,i)=>ids.map(id=>h.rows[id][i].margin>0))
+  const e=h.items.flatMap((s,i)=>s.kind==='exact'&&s.best!==s.worst?[ids.map(id=>h.answers[id][i].guarantee===s.best)]:[])
+  $('diff').textContent=paired('续弈',v,'赢了')+'。'+paired('残局',e,'选到最优解')+'。'
+  put('metrics',table(['指标','Luna','Terra','解读'],[
+    ['还留下大棋群威胁',...fields(q,'unsafe','threats'),'越少越好'],
+    ['直接被提 ≥ 20 子',...fields(q,'loss20','direct'),'可被对手一步提走'],
+    ['执白翻盘',...fields(r,'whiteWins','white'),'第 120 手落后 5 至 30 分'],
+    ['续弈中丢 ≥ 12 子',...fields(r,'largeLoss','games'),'一手被提，按局统计'],
+    ['续弈平均终局分差',...r.map(x=>plus(fixed(x.final))),'起点均为 '+fixed(r[0].initial)+' 分'],
+    ['残局保住必胜',...fields(q,'secured','critical'),'有赢法，也有失胜走法'],
+    ['残局平均损失',...q.map(x=>fixed(x.pointsLost/x.distinct)),'最优分差减实选分差'],
+    ['白方第 298 手',...q.map(x=>plus(x.white298)),'可保证净胜 3 分'],
+    ['跟停即赢，选择停着',...fields(q,'won','winPass'),'关闭收官保护'],
+    ['跟停会输，仍然停着',...fields(q,'lost','losePass'),'越少越好']
+  ]))
+  populate(true)
+}
+const [standard,fresh]=d.duel.matches
+const sum=k=>standard[k]+fresh[k]
+const games=sum('wins')+sum('draws')+sum('losses')
+const colors=['#32668a','#528b9c','#919f92','#c68553','#ab5626']
+const pct=n=>(100*n/games).toFixed(2)+'%'
+put('duel','<div class="dueltext"><span class="t">Terra '+sum('wins')+' 胜</span>　<span class="l">Luna '+sum('losses')+' 胜</span>　'+sum('draws')+' 和</div>'+
+  'Terra 执黑赢 '+sum('blackWins')+' 局，执白赢 '+sum('whiteWins')+' 局。按胜 1 分、和 0.5 分，得分率为 '+pct(sum('wins')+sum('draws')/2)+'。')
+put('strip',[sum('wins'),sum('draws'),sum('losses')].map((x,i)=>'<span style="width:'+pct(x)+';background:'+colors[[4,2,0][i]]+'"></span>').join(''))
+put('sets',d.duel.matches.map((m,j)=>'<div><div class="line"><b>'+['第一组','第二组'][j]+'　Terra '+m.wins+' 胜 '+m.losses+' 负 '+m.draws+' 和</b>'+link(m.file,'棋谱数据')+'</div><div class="set">'+d.duel.points.slice(j*m.pairs,(j+1)*m.pairs).map((n,i)=>'<span title="第 '+(i+1)+' 对开局，Terra 得 '+n+' 分" style="background:'+colors[2*n]+'">'+n+'</span>').join('')+'</div></div>').join(''))
+$('duelnote').textContent='每格为一对换色对局中 Terra 的总得分，满分 2 分。两组选用独立种子，双方均使用最后一个快照和相同收官保护。'+games+' 局中有 '+sum('ended')+' 局双停结束。单次训练和有限开局不足以确定模型的棋力上限。'
+put('method','<p class="note">从 '+link('../'+d.parent+'/report.html',d.parent)+' 第 '+fmt(d.origin)+' 步继承。前 '+d.stages.warm[0]+' 步共用 '+d.historyGames+' 局、'+fmt(d.historyDecisions)+' 个历史决策，策略和胜负目标中教师占 '+Math.round(100*d.distill)+'%。随后各从 '+a.seeded+' 个劣势起点和 '+(a.games-a.seeded)+' 个空盘对弈。各有 '+a.selfPlay+' 局自我对弈，其余对阵 '+d.opponents.map(fmt).join('、')+' 步的冻结 Luna。</p>')
+const items=[
+  ['网络参数',fmt(a.parameters),fmt(b.parameters)],
+  ['新决策数',fmt(a.decisions),fmt(b.decisions)],
+  ['训练用时',ntime(a.seconds),ntime(b.seconds)],
+  ['训练峰值预留显存',a.memory+' MiB',b.memory+' MiB']
+]
+if(d.speed)for (const n of [1,32]) items.push(['批量 '+n+' 推理',...d.speed.runs[n].ms.map(x=>fixed(x)+' ms')])
+items.push(['最终推理权重',...series.map((name,i)=>link(loc(i)+name+'-step'+a.updates+'.pt',name+' '+a.updates+' 步'))])
+put('cost',table(['指标','Luna','Terra'],items))
+$('hardware').textContent='计时排除暂停，保留同机并行负载。峰值为框架预留显存。'+(d.speed?'在 '+d.speed.device+' 上交替测试，推理含输入输出传输，不含搜索。各档取 '+d.speed.rounds+' 轮的中位数。':'')
+$('origin').textContent='扩容时把 64 通道增至 96 通道，6 个残差块增至 8 个。'+fmt(b.comparison.samples)+' 个局面的单精度首选走法有 '+b.comparison.different+' 个发生变化。半精度推理的微小误差可能让搜索结果分叉。'
+$('notes').textContent='两组各自新建优化器，保留棋盘、规则、学习率、训练目标和抽样设置。固定续弈对手为 Luna 第 '+fmt(d.scores.Luna0.restart.reference)+' 步。题库重复使用，只用于诊断。所有续弈复查起点、完整走法和终局。残局对每条首手计算最优应对，白方第 298 手另用旧版完整枚举核对。该题独立展示，不计入汇总。实战用时只代表本次机器的负载。'
+function populate(keep){
+  const kind=$('kind').value
+  const prev=keep?Number($('case').value):-1
+  current=(kind==='restart'?h.starts:h.items).flatMap((q,i)=>{
+    if(kind==='restart') return [i]
+    if(kind==='critical') return q.kind==='exact'&&q.best>0&&q.worst<=0?[i]:[]
+    return q.kind===kind&&(q.kind!=='exact'||q.best!==q.worst)?[i]:[]
+  })
+  const diff=i=>kind==='restart'?(h.rows[ids[0]][i].margin>0)!==(h.rows[ids[1]][i].margin>0):
+    String(h.answers[ids[0]][i].actions)!==String(h.answers[ids[1]][i].actions)
+  const indexes=current.map((v,i)=>[v,i+1])
+  indexes.sort(([i],[j])=>Number(diff(j))-Number(diff(i)))
+  current=indexes.map(x=>x[0])
+  put('case',indexes.map(([i,n])=>'<option value="'+i+'">'+n+' / '+current.length+(diff(i)?kind==='restart'?'　翻盘结果不同':'　走法不同':'')+'</option>').join(''))
+  if(current.includes(prev))$('case').value=String(prev)
+  loadCase()
+}
+function draw(board,moves,color){
+  const xy=i=>[160+h.points[i].x*11.2,171+h.points[i].y*19.4]
+  const segment=(from,to,t,w)=>{const [x,y]=xy(from),[u,v]=xy(to);return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+t+'" stroke-width="'+w+'"/>'}
+  const circle=(i,r,fill,stroke,w=1)=>{const [x,y]=xy(i);return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"><title>'+h.points[i].name+'</title></circle>'}
+  let svg='<svg viewBox="0 0 320 342" role="img" aria-label="六角星棋盘，着手前">'
+  for(const p of h.points){
+    if(!p.col)svg+='<text x="5" y="'+(xy(p.id)[1]+3)+'" fill="#6a796d" font-size="9">'+p.name[0]+'</text>'
+    for(const n of h.neighbors[p.id])if(n>p.id)svg+=segment(p.id,n,'#b9beac',.8)
+  }
+  for(const p of h.points){
+    const v=Number(board[p.id])
+    svg+=circle(p.id,v?9:3.4,['#eceadf','#172f2d','#fff'][v],['#a1aa97','#122b28','#728276'][v])
+  }
+  const path=(moves||[]).map(i=>h.actions[i]).filter(m=>m.to>=0)
+  for(const m of path){
+    if(m.from>=0)svg+=circle(m.from,10,'none',color,2.2)+segment(m.from,m.to,color,3)
+    svg+=circle(m.to,5.2,color,'white',1.3)
+  }
+  put('diagram',svg+'</svg>')
+}
+function label(actions){
+  return actions.map(i=>{
+    const a=h.actions[i],to=h.points[a.to]?.name
+    if(a.type==='pass')return '停一手'
+    if(a.type==='stop')return '停跳'
+    if(a.type==='place')return '落子 '+to
+    return h.points[a.from].name+(a.type==='jump'?' 跳至 ':' 走至 ')+to
+  }).join('，')
+}
+function download(actions,suffix){
+  const text=JSON.stringify({format:'chiqi/1',maxTurns:300,actions})
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}))
+  a.download=d.label+'-'+$('kind').value+'-'+$('case').value+'-'+suffix+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function loadCase(){
+  const kind=$('kind').value
+  const index=Number($('case').value)
+  const restart=kind==='restart'
+  const q=restart?h.starts[index]:h.items[index]
+  const color=q.color===1?'黑':'白'
+  const entries=ids.map((id,i)=>{
+    const x=restart?h.rows[id][index]:h.answers[id][index]
+    const outcome=restart?'终局 '+plus(x.margin)+' 分':q.kind==='threat'?x.unsafe?'仍有威胁':'未检出威胁':
+      q.kind==='risk'?'可被提 '+x.maxTake+' 子':'保证 '+plus(x.guarantee)+' 分'
+    return {name:series[i],class:names[i],color:i?'#c5662d':'#3275a4',outcome,actions:x.actions,tag:id}
+  })
+  if(q.optimal)entries.push({name:'最优示例',class:'',color:'#098164',outcome:'保证 '+plus(q.best)+' 分',actions:q.optimal,tag:'best'})
+  const name=restart?'执'+color+'，第 120 手后落后 '+(-q.startMargin)+' 分':'第 '+q.turn+' 手 · '+color+'方行棋'
+  const help=restart?'两边均从同一棋谱继续对阵冻结 Luna。按所选一方的视角显示分差。':q.optimal?'分差从当前行棋方看。对方每一步都选择最佳应对，正数表示可以保证获胜。':'每个模型分别走完一手，再检查对手可验证的威胁。'
+  put('analysis','<h3>'+name+'</h3><p>'+help+'</p>'+entries.map((e,i)=>'<div class="move"><div><em class="'+e.class+'">'+e.name+'</em>　'+e.outcome+(restart?'':'<br><small>'+label(e.actions)+'</small>')+'</div><button data-choice="'+i+'">'+(restart?'下载整局':'看走法')+'</button></div>').join('')+
+    '<div class="toolbar"><button id="prefix">下载起点</button>'+(restart?'':'<button id="line">下载所选走法</button>')+'</div>')
+  $('prefix').onclick=()=>download(q.actions,'start')
+  function highlight(i){
+    const e=entries[i]
+    if(restart){download(e.actions,e.tag);return}
+    document.querySelectorAll('[data-choice]').forEach((el,j)=>{el.classList.toggle('active',j===i);el.setAttribute('aria-pressed',String(i===j))})
+    draw(q.board,e.actions,e.color)
+    $('line').onclick=()=>download([...q.actions,...e.actions],e.tag)
+  }
+  document.querySelectorAll('[data-choice]').forEach((el,i)=>el.onclick=()=>highlight(i))
+  if(restart)draw(q.board)
+  else highlight(entries.length-1)
+  $('next').disabled=$('prev').disabled=current.length===1
+}
+$('kind').onchange=()=>populate(false)
+$('case').onchange=loadCase
+for(const dir of ['prev','next'])$(dir).onclick=()=>{
+  const select=$('case')
+  select.selectedIndex=(select.selectedIndex+current.length+(dir==='next'?1:-1))%current.length
+  loadCase()
+}
+document.querySelectorAll('[data-stage]').forEach(el=>el.onclick=()=>update(el.dataset.stage))
+update('final')
+</script></html>

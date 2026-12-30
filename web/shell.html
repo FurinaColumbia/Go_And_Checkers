@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102f2c">
+  <meta name="color-scheme" content="dark">
+  <title>吃棋 · 本地双人</title>
+  <style>/* APP_STYLE */</style>
+</head>
+<body>
+  <div id="fabric" aria-hidden="true"></div>
+  <svg id="ornament" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="none"></svg>
+  <header>
+    <div class="brand">
+      <svg class="emblem" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 3 42 34H6ZM24 45 6 14H42Z" stroke="currentColor" stroke-linejoin="round" stroke-width="2" fill="none"/>
+        <path d="M18 14L30 34M30 14 18 34M12 24H36" stroke="currentColor" stroke-width="1.2"/>
+        <circle cx="24" cy="24" r="5.2" fill="currentColor"/>
+      </svg>
+      <h1>吃棋</h1>
+      <span class="local"><i data-icon="users"></i>本地双人</span>
+    </div>
+    <nav aria-label="游戏设置">
+      <button id="coords" class="quiet" aria-label="棋位坐标" aria-pressed="false" title="显示坐标"><i data-icon="coords"></i><span>坐标</span></button>
+      <button id="sound" class="icon-only quiet" title="关闭音效" aria-label="关闭音效"><i data-icon="sound"></i></button>
+      <button id="rules" class="quiet" aria-label="游戏规则"><i data-icon="book"></i><span>规则</span></button>
+      <button id="new" class="outline"><i data-icon="plus"></i>新对局</button>
+    </nav>
+  </header>
+  <main>
+    <section class="playfield" aria-label="六角星棋盘">
+      <div id="board">
+        <canvas id="wood" aria-hidden="true"></canvas>
+        <svg id="traces" viewBox="0 0 740 850" aria-hidden="true"></svg>
+        <div id="holes" role="group" aria-label="121 个棋位，方向键移动，回车操作"></div>
+        <div id="motion" aria-hidden="true"></div>
+      </div>
+    </section>
+    <aside>
+      <section class="card game-card" aria-label="对局">
+        <div class="current">
+          <div class="turn-stone" aria-hidden="true"><span class="stone black" id="current-piece"></span></div>
+          <div class="headline">
+            <div id="turn-num" class="turn-num"></div>
+            <h2 id="turn-label" aria-live="polite"></h2>
+          </div>
+          <button id="end-info" class="small outline" hidden>计分详情</button>
+        </div>
+        <div id="tally">
+          <div><span class="stone black"></span><span>黑方提子</span><b id="black-count">0</b></div>
+          <div><span class="stone white"></span><span>白方提子</span><b id="white-count">0</b></div>
+        </div>
+        <div id="hint" aria-live="polite"></div>
+        <div class="actions">
+          <button id="undo" class="outline"><i data-icon="undo"></i>悔棋</button>
+          <button id="primary" class="primary"></button>
+        </div>
+      </section>
+      <section class="card record-card" aria-label="棋谱">
+        <div class="record-title">
+          <h3><i data-icon="scroll"></i>棋谱</h3>
+          <div class="tools">
+            <button class="icon-only quiet" id="import" aria-label="导入棋谱" title="导入棋谱"><i data-icon="upload"></i></button>
+            <button class="icon-only quiet" id="export" aria-label="导出棋谱" title="导出棋谱"><i data-icon="download"></i></button>
+          </div>
+          <input type="file" accept=".json,application/json" id="file" hidden>
+        </div>
+        <div class="empty-record" id="empty-record">
+          <svg viewBox="0 0 160 66" aria-hidden="true">
+            <defs><linearGradient id="fade-grid"><stop stop-color="currentColor" stop-opacity="0"/><stop offset=".5" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+            <g fill="none" stroke="url(#fade-grid)" stroke-width="1.2">
+              <path d="M0 33H160M18 12H142M18 54H142"/>
+              <path d="M8 33 20 12 44 54 68 12 92 54 116 12 140 54 152 33M8 33 20 54 44 12 68 54 92 12 116 54 140 12 152 33"/>
+              <path d="M32 33h96M44 12H116M44 54H116"/>
+            </g>
+            <g stroke="currentColor" stroke-width="1.4" fill="#1a423a">
+              <circle cx="56" cy="33" r="8"/><circle cx="80" cy="33" r="8"/><circle cx="104" cy="33" r="8"/>
+              <circle cx="68" cy="12" r="5"/><circle cx="92" cy="54" r="5"/>
+            </g>
+          </svg>
+          <span>等待第一手</span>
+        </div>
+        <div id="records" aria-label="手数记录" hidden></div>
+        <div id="history-controls" hidden>
+          <button id="first" class="icon-only quiet" aria-label="初始局面" title="初始局面"><i data-icon="first"></i></button>
+          <button id="prev" class="icon-only quiet" aria-label="上一手" title="上一手"><i data-icon="left"></i></button>
+          <span id="position"></span>
+          <button id="next" class="icon-only quiet" aria-label="下一手" title="下一手"><i data-icon="right"></i></button>
+          <button id="live" class="icon-only quiet" aria-label="回到最新局面" title="回到最新局面"><i data-icon="last"></i></button>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <dialog id="popup" aria-labelledby="dialog-title">
+    <div class="dialog-header"><h2 id="dialog-title"></h2><button id="close" class="quiet icon-only" aria-label="关闭"><i data-icon="x"></i></button></div>
+    <div class="dialog-body" id="dialog-body"></div>
+    <div class="dialog-buttons" id="dialog-buttons"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>请在浏览器中启用 JavaScript 后打开吃棋。</noscript>
+  <script>/* APP_SCRIPT */</script>
+</body>
+</html>

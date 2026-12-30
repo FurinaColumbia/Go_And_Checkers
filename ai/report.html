@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>吃棋 · 对局报告</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#183c36;background:#f3f3eb;font:15px/1.6 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1100px;margin:auto;padding:0 30px}
+header{background:linear-gradient(115deg,#123c34,#1d5849);color:#fff8e7;padding:35px 0 66px}
+header>div{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1,h2{font-family:'Noto Serif SC',SimSun,serif}h1{font-size:32px;letter-spacing:.05em}
+header p{color:#d3e5d8;font-size:14px}header b{color:#edcb90;letter-spacing:.09em}
+#meta{max-width:460px;overflow-wrap:anywhere}
+main{padding-bottom:40px;margin-top:-34px}
+section{background:#fffefa;margin-bottom:18px;padding:23px 25px;border:1px solid #dde4d9;border-radius:17px;box-shadow:0 3px 9px #25413706}
+h2{font-size:21px;margin-bottom:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.stat{padding-left:16px;border-left:3px solid #ddbf88}
+.stat strong{display:block;font:600 30px/1.35 Bahnschrift,sans-serif}
+.stat span,p,small{color:#576f68;font-size:14px}small{font-size:13px}
+.scroll{overflow-x:auto}
+table{width:100%;white-space:nowrap;text-align:right;border-collapse:collapse}
+th,td{border-bottom:1px solid #e6ece6;padding:11px 12px}
+th{font-size:13px;font-weight:500;color:#5b736d}
+tr:last-child td{border:none}
+td:first-child,th:first-child{text-align:left}
+tbody tr:hover{background:#edf5ee}
+.bar{display:inline-block;width:95px;background:#ebeee7;border-radius:5px;overflow:hidden;margin-right:10px}
+.bar i{display:block;height:8px;background:#30785e;border-radius:5px}
+.track{display:flex;overflow:hidden;height:14px;margin:16px 0;border-radius:8px}
+.track span:nth-child(1){background:#1d554a}.track span:nth-child(2){background:#cf9749}.track span:nth-child(3){background:#c9d9ce}
+.line{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.line h2{margin:0}
+button,input,select{font:inherit;background:#fffefa;border:1px solid #c7d9cf;color:#215448;border-radius:8px;padding:5px 11px}
+button,select{cursor:pointer}button:hover:enabled{background:#245b4c;color:white}button:disabled{opacity:.35;cursor:default}
+input{width:85px}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600}
+#games{margin:12px 0}#games td{padding-block:7px}#games button{font-size:13px}
+.filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#note{margin-top:12px}
+@media(max-width:740px){main,header>div{padding-inline:12px}.stats{grid-template-columns:1fr 1fr;gap:15px 8px}.stat{padding-left:9px}.stat strong{font-size:24px}section{padding:16px}h1{font-size:25px}table{font-size:14px}td,th{padding-inline:8px}.bar{display:none}}
+</style>
+</head>
+<body>
+<header><div><div><b>吃棋　/　AI 实验室</b><h1 id="title"></h1></div><p id="meta"></p></div></header>
+<main>
+<section class="stats" id="stats"></section>
+<section id="ranks">
+  <h2>选手表现</h2>
+  <div class="scroll"><table><thead><tr><th>选手</th><th>对局</th><th>胜 / 平 / 负</th><th>执黑胜率</th><th>执白胜率</th><th>平均净胜分</th><th>得分率</th></tr></thead><tbody id="ranking"></tbody></table></div>
+  <small>得分率按胜 1、平 0.5、负 0 计算。搜索预算按每次决策分配，各策略用时不同。</small>
+  <details><summary>两两对战</summary>
+    <div class="scroll"><table><thead><tr><th>甲方</th><th>乙方</th><th>甲胜</th><th>平局</th><th>乙胜</th><th>甲方得分率</th></tr></thead><tbody id="pairs"></tbody></table></div>
+  </details>
+</section>
+<section>
+  <h2>棋局特征</h2>
+  <div class="line" id="colors"></div><div class="track" id="track"></div>
+  <p id="actions"></p><p id="note"></p>
+</section>
+<section>
+  <div class="line"><h2>对局明细</h2>
+    <div class="filters">
+      <select id="who" aria-label="筛选选手"><option value="">全部选手</option></select>
+      <select id="why" aria-label="筛选结果"><option value="">全部结果</option><option value="passes">双停</option><option value="limit">手数上限</option><option value="sweep">一方得 121 分</option><option value="chain">存在连跳</option></select>
+      <input id="which" type="number" min="1" placeholder="局号" aria-label="局号">
+    </div>
+  </div>
+  <p id="subset"></p>
+  <div class="scroll"><table id="games"><thead><tr><th>局号</th><th>黑方</th><th>白方</th><th>黑 / 白分数</th><th>手数</th><th>结算</th><th>最长跳数</th><th>提子合计</th><th>回看</th></tr></thead><tbody id="body"></tbody></table></div>
+  <div class="line"><p id="count"></p><div class="filters"><button id="prev">上一页</button><button id="next">下一页</button></div></div>
+  <small>下载单局棋谱后，在《吃棋》棋谱区点击向上箭头导入。建议先导出原对局。</small>
+</section>
+<small id="footer"></small>
+</main>
+<script>
+const data=/* RUN_DATA */
+const {status,summary:s,names,games,records}=data,c=status.config
+const $=id=>document.getElementById(id)
+const literal=(id,value)=>{$(id).textContent=value}
+const fmt=n=>n.toLocaleString('zh-CN')
+const arena=c.mode==='arena'
+if (games.length<s.games) literal('subset','页面展示前 '+games.length+' 份已完成棋谱。完整统计见 games.csv，任意局可在 AI 实验室导出。')
+const row=columns=>'<tr>'+columns.map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+literal('title',arena?'基准选手循环赛':'随机对弈验证')
+literal('meta',status.name+'　·　种子 '+c.seed+'　·　'+c.maxTurns+' 手上限　·　累计 '+(status.elapsed/1000).toFixed(1)+' 秒')
+document.title='吃棋 · '+status.name
+const stats=[['已完成',fmt(s.games)+' / '+fmt(c.games)],['平均手数',s.meanTurns],['平均提子',s.meanCaptures],['上限结算',s.limitPct+'%']]
+$('stats').innerHTML=stats.map(([key,val])=>'<div class="stat"><span>'+key+'</span><strong>'+val+'</strong></div>').join('')
+$('ranks').hidden=!arena
+$('ranking').innerHTML=s.ranking.map(r=>row(['<b>'+names[r.name]+'</b>',r.games,[r.wins,r.draws,r.losses].join(' / '),r.blackWinPct+'%',r.whiteWinPct+'%',r.meanMargin,'<span class="bar"><i style="width:'+r.scorePct+'%"></i></span>'+r.scorePct+'%'])).join('')
+$('pairs').innerHTML=s.pairings.map(r=>row([...r.name.split('/').map(n=>names[n]),r.wins,r.draws,r.losses,r.scorePct+'%'])).join('')
+const colors=[s.blackWins,s.whiteWins,s.draws]
+const ratio=n=>(n*100/(s.games||1)).toFixed(1)+'%'
+$('colors').innerHTML=colors.map((n,i)=>'<span>'+['黑胜','白胜','平局'][i]+'　'+n+' 局 · '+ratio(n)+'</span>').join('')
+$('track').innerHTML=colors.map(n=>'<span style="width:'+ratio(n)+'"></span>').join('')
+literal('actions','双停 '+s.passes+' 局，上限结算 '+s.limits+' 局，有 '+s.sweeps+' 局一方得 121 分。共 '+fmt(s.decisions)+' 次自主决策，其中落子 '+fmt(s.actions.place)+' 次、走一步 '+fmt(s.actions.step)+' 次、跳跃 '+fmt(s.actions.jump)+' 次、结束连跳 '+fmt(s.actions.stop)+' 次、停着 '+fmt(s.actions.pass)+' 次。共 '+fmt(s.chains)+' 手连跳，最长 '+s.longest+' 跳。')
+literal('note',arena?'每组 '+c.pairs+' 对换色开局。首对空盘，其余预置 '+c.opening+' 手。每次搜索 '+c.simulations+' 次模拟，UCT '+(c.rolloutSteps==='full'?'随机推演到终局':'最多随机推演 '+c.rolloutSteps+' 次决策')+'。引导式 MCTS 使用人工先验与局面估值。':'双方均从所有合法动作中均匀抽样。随机对局仅用于测试规则与运行流程。')
+literal('footer','合法动作集抽检 '+fmt(s.checks)+' 次　·　'+(data.checked?'完局已由独立规则实现复核':'本报告未附独立复核')+'　·　版本 '+data.version.slice(0,12))
+for(const p of c.players) $('who').add(new Option(names[p],p))
+let page=0
+function show(){
+  const who=$('who').value,why=$('why').value,which=Number($('which').value)
+  const list=games.filter(g=>(!who||g[1]===who||g[2]===who)&&(!which||g[0]===which)&&(!why||g[6]===why||why==='sweep'&&Math.max(g[3],g[4])===121||why==='chain'&&g[7]>0))
+  const pages=Math.max(1,Math.ceil(list.length/15))
+  $('body').innerHTML=list.slice(page*15,page*15+15).map(g=>row([g[0],names[g[1]],names[g[2]],g[3]+' / '+g[4],g[5],g[6]==='passes'?'双停':'上限',g[8],g[9],'<button data-n="'+g[0]+'">下载棋谱</button>'])).join('')
+  literal('count',list.length+' 局　·　第 '+(page+1)+' / '+pages+' 页')
+  $('prev').disabled=page===0
+  $('next').disabled=page+1>=pages
+}
+for (const el of ['who','why','which']) $(el).oninput=()=>{page=0;show()}
+$('prev').onclick=()=>{page--;show()}
+$('next').onclick=()=>{page++;show()}
+$('body').onclick=e=>{
+  const n=Number(e.target.dataset.n)
+  if (!n) return
+  const actions=records[games.findIndex(g=>g[0]===n)]
+  const url=URL.createObjectURL(new Blob([JSON.stringify({format:'chiqi/1',maxTurns:c.maxTurns,actions})],{type:'application/json'}))
+  const link=document.createElement('a')
+  link.href=url;link.download=status.name+'-'+n+'.json';link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1500)
+}
+show()
+</script>
+</body>
+</html>

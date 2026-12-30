@@ -1,0 +1,20 @@
+{
+  "name": "chiqi-local",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./engine/index.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test tests/engine.test.js tests/simulation.test.js tests/ai.test.js tests/recovery.test.js tests/m3-search.test.js tests/m4-search.test.js tests/practice.test.js tests/m5-endings.test.js",
+    "test:ai": "node --test tests/ai.test.js tests/recovery.test.js && python -B tests/client_test.py",
+    "ai": "node ai/cli.js",
+    "bench:ai": "node scripts/benchmark.js",
+    "test:ui": "npm run build && node tests/browser.js",
+    "simulate": "node scripts/simulate.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.56.1"
+  }
+}
