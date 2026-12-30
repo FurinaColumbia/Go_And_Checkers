@@ -214,7 +214,8 @@ class Controller:
             env=dict(os.environ,PYTHONIOENCODING="utf-8",CHIQI_CONSOLE_CHILD="1")
             proc=subprocess.Popen([sys.executable,"-B","-X","utf8","-u",*args],cwd=store.BASE,
                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.PIPE,
-                encoding="utf-8",errors="replace",env=env,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+                encoding="utf-8",errors="replace",env=env,
+                creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0) if op=="play" else 0)
             name=args[args.index("--name")+1] if "--name" in args else ""
             kind=op if op!="resumeMatch" else next(e["mode"] for e in info["events"] if e["name"]==name)
             self.process=proc

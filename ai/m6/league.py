@@ -134,15 +134,6 @@ def stop_controls(root):
         nonlocal interrupted
         interrupted=True
 
-    if os.environ.get("CHIQI_CONSOLE_CHILD")=="1":
-        from threading import Thread
-        def console_closed():
-            try:
-                os.read(sys.stdin.fileno(),1)
-            finally:
-                handle()
-        Thread(target=console_closed,daemon=True).start()
-
     def stopping():
         if os.name=="nt" and sys.stdin and sys.stdin.isatty():
             import msvcrt
