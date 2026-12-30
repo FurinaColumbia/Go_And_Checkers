@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>吃棋 · 训练控制台</title>
+<style>
+:root{
+  --ink:#143c34;--dim:#546c63;--green:#176351;--line:#d8e2d8;--gold:#f7d89f;--rust:#9a461f;
+  color:var(--ink);background:#f5f6f0;font:15px/1.55 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  font-variant-numeric:tabular-nums
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p,pre{margin:0}
+body{background:linear-gradient(#eff4ec,transparent 480px);min-height:100vh}
+main{width:min(1150px,100%);padding:0 clamp(14px,3vw,35px) 25px;margin:auto}
+h1{font:650 clamp(21px,2.2vw,29px)/1.3 "STSong","SimSun",serif;letter-spacing:.045em}
+h2{font-size:18px;font-weight:650;line-height:1.35}
+h3{font-size:14px;font-weight:600}
+p,.note,small,footer{font-size:13px;color:var(--dim)}
+p,pre,a,li,b,h2,strong{overflow-wrap:anywhere}
+button,input,select{color:inherit;font:inherit;min-width:0;max-width:100%;border-radius:9px;accent-color:var(--green);touch-action:manipulation}
+button,select,input:not([type=checkbox]){
+  padding:7px 11px;border:1px solid #becfc4;background:#fff;min-height:39px;font-size:14px
+}
+button,select,summary,label.check,input[type=checkbox]{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:550;white-space:nowrap}
+button svg{width:17px;height:17px}
+button:hover:not(:disabled){border-color:#628b7d;background:#ecf4ed}
+button.primary{background:var(--green);border-color:var(--green);color:white}
+button.primary:hover:not(:disabled){background:#124d40;border-color:#124d40}
+button:disabled,input:disabled,select:disabled{opacity:.51;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,pre:focus-visible{outline:3px solid #c59043;outline-offset:2px}
+select,input:not([type=checkbox]){width:100%}
+input[type=checkbox]{margin:0;width:16px;height:16px;flex:none}
+.row,.line,.brand,.actions,.check,.status,.tabs{display:flex;align-items:center;gap:10px}
+.line{justify-content:space-between;flex-wrap:wrap}
+.row>*{min-width:0}
+.brand svg{width:35px;height:40px;color:#ad652b}
+header{padding:21px 0 17px}
+.status{gap:7px;color:var(--dim);font-size:13px}
+.status::before{content:"";width:8px;height:8px;border-radius:100%;background:#a99f87}
+.status[data-state=up]::before{background:#1a8165;box-shadow:0 0 0 3px #208d6716}
+.status[data-state=down]{color:var(--rust)}
+.status[data-state=down]::before{background:#b45428}
+#refresh{background:none;border:0;min-height:34px;padding:0 7px}
+#refresh:hover{background:#dce9dd}
+.switcher{display:grid;grid-template-columns:auto minmax(140px,280px) auto;gap:10px;align-items:center;justify-content:start}
+.switcher label{font-size:14px;color:var(--dim)}
+.switcher select{font-weight:600}
+.notice{border:1px solid #cbdccd;border-radius:10px;padding:10px 14px;background:#ecf5e9;margin-top:13px;font-size:14px;color:#125544}
+.notice.error{background:#fff2e8;border-color:#edc2a9;color:#8d3921}
+.hero{
+  position:relative;isolation:isolate;overflow:hidden;border-radius:18px;margin:16px 0;
+  background:linear-gradient(115deg,#153f37 0%,#1e5548 72%,#194d41);color:#fff9e7;
+  padding:21px 25px;display:grid;grid-template-columns:minmax(0,1fr) minmax(218px,26%);gap:24px
+}
+.hero .motif{position:absolute;z-index:-1;right:19%;top:50%;transform:translateY(-50%);width:225px;color:#fbe0a0;opacity:.105}
+.hero h2{font-size:22px}
+.hero p,.hero small{color:#c6ddcf}
+.hero .row{flex-wrap:wrap}
+#badge{display:inline-flex;align-items:center;gap:6px;border-radius:20px;background:#e5f6df1c;font-size:13px;padding:3px 10px;color:#f3f4da}
+#badge::before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+#badge[data-state=running]{color:#beefac}
+#badge[data-state=interrupted],#badge[data-state=paused]{color:var(--gold)}
+#rules{margin-left:auto}
+.progress-line{margin-top:12px;align-items:baseline}
+#done{font-size:29px;line-height:1.2;font-weight:620}
+#denom{color:#dbe8d9;font-size:15px;margin-left:5px}
+#percent{color:var(--gold);font-size:17px}
+progress{width:100%;height:7px;display:block;appearance:none;border:0;border-radius:8px;background:#ffffff26;overflow:hidden;margin:9px 0 11px}
+progress::-webkit-progress-bar{background:transparent}
+progress::-webkit-progress-value{background:var(--gold);border-radius:8px}
+progress::-moz-progress-bar{background:var(--gold);border-radius:8px}
+.metrics{display:flex;flex-wrap:wrap;gap:3px 24px;color:#c6ddcf;font-size:13px}
+.metrics b{font-weight:550;color:#fff4d9;margin-left:5px}
+.job{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;border-left:1px solid #daefd832;padding-left:24px;min-width:0}
+.job strong{font-size:18px;font-weight:620;margin:4px 0}
+#stop{margin-top:10px;color:#203f34;background:var(--gold);border-color:#ffe7bc;min-height:34px;padding-block:4px}
+#stop:hover:not(:disabled){background:#ffecbc}
+.grid{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);align-items:start;gap:16px}
+.column{display:grid;gap:16px;min-width:0}
+.card{border-radius:15px;background:#fffefa;border:1px solid var(--line);min-width:0;padding:18px 21px;box-shadow:0 3px 9px #17362903}
+.card h2{display:flex;align-items:center;gap:9px}
+.card h2 svg{width:20px;height:20px;color:var(--green);flex:none}
+.card>p{margin-top:8px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:14px 0}
+.fields.resume{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field{display:grid;gap:5px;font-size:13px;color:var(--dim)}
+.field select,.field input{color:var(--ink)}
+.check{font-size:13px;color:var(--dim);gap:7px}
+.actions{flex-wrap:wrap}
+.actions button{flex:1}
+.actions select{flex:1.35;width:auto}
+#train{width:100%;min-height:42px}
+#gpu{font-size:12px;color:#24614e;background:#eaf2e9;padding:3px 9px;border-radius:7px}
+#gpu[data-ok=false]{background:#f5eddf;color:#835621}
+.warning{color:var(--rust)}
+table{border-collapse:collapse;text-align:right;font-size:14px;width:100%;margin:13px 0 15px}
+th,td{padding:9px 7px;border-block:1px solid #e3e9df}
+th{font-size:13px;color:var(--dim);font-weight:500}
+th:first-child,td:first-child{text-align:left;padding-left:2px}
+tbody th{font-size:15px;font-weight:650;color:var(--ink)}
+tbody th::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--tone,#317f75);margin-right:7px;vertical-align:2px}
+tr:nth-child(2){--tone:#7a9151}tr:nth-child(3){--tone:#cd8a3d}tr:nth-child(4){--tone:#90639c}
+[data-kind=initial] :is(td,th):nth-child(3),[data-kind=candidates] :is(td,th):nth-child(4),[data-kind=champions] :is(td,th):nth-child(5){background:#edf4ea;color:#135c46;font-weight:600}
+.competition{display:grid;grid-template-columns:minmax(110px,.85fr) minmax(0,1fr);gap:12px;align-items:end;margin-top:13px}
+.competition .check{min-height:39px}
+.buttons{margin-top:13px}
+ul{list-style:none;padding:0;margin:10px 0 0}
+li{font-size:14px;border-top:1px solid #e3e9df}
+#events{max-height:191px;overflow:auto}
+#events li{padding:9px 0;display:flex;align-items:center;gap:8px}
+#events li>div{min-width:0;flex:1}
+#events small{display:block;font-size:12px}
+#events button{min-height:32px;font-size:13px;padding:4px 10px}
+#reports{max-height:224px;overflow:auto}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+#reports a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 1px}
+#reports a::after{content:"↗";font-size:17px}
+.empty{padding:8px 0 0;font-size:13px;color:var(--dim)}
+.logs{margin-top:16px}
+pre{background:#102f2b;color:#e1ebdf;font:13px/1.7 Consolas,"Microsoft YaHei UI",monospace;white-space:pre-wrap;overflow:auto;max-height:260px;min-height:88px;border-radius:10px;padding:13px 16px;margin-top:12px;scrollbar-color:#74958c transparent}
+footer{margin:16px 2px 0}
+dialog{max-width:min(440px,93vw);width:100%;color:var(--ink);background:#fffefa;border:1px solid var(--line);border-radius:17px;padding:23px;box-shadow:0 20px 74px #0c282c45}
+dialog::backdrop{background:#102e2ab0}
+dialog p{font-size:14px;margin:12px 0}
+dialog .actions{margin-top:20px}
+dialog .field{margin-top:14px}
+@media(max-width:920px){
+  .card{padding:16px}.grid,.column{gap:12px}
+  .fields{gap:8px}.hero{padding:18px 20px;gap:16px}
+  .job{padding-left:16px}
+  th,td{padding:8px 5px;font-size:13px}
+}
+@media(max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .column{display:contents}
+  .hero{grid-template-columns:1fr;gap:13px}
+  .hero .motif{right:0;top:41%;width:205px}
+  .job{padding:11px 0 0;border-top:1px solid #daefd832;border-left:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 9px;align-items:center}
+  .job small{display:none}.job strong{font-size:16px;margin:0}.job p{grid-column:1}
+  #stop{grid-column:2;grid-row:1/3;margin:0}
+  .metrics{gap:4px 15px}
+  .switcher{grid-template-columns:auto minmax(0,1fr) auto}
+  .logs{margin-top:12px}
+}
+@media(max-width:520px){
+  header{gap:7px;padding:15px 0 10px}
+  .brand{gap:7px}.brand svg{width:26px;height:32px}
+  .status{font-size:12px}#refresh{font-size:12px;padding:0 3px}
+  .switcher{gap:7px}.switcher label{font-size:13px}
+  .switcher button{padding-inline:9px;gap:4px}
+  .hero{padding:16px;margin:12px 0;border-radius:15px}
+  .hero h2{font-size:19px}
+  #rules{font-size:12px;margin:0}
+  .metrics{font-size:12px;gap:4px 12px}
+  .progress-line{margin-top:9px}
+  #done{font-size:25px}
+  .card{padding:14px}
+  .fields{grid-template-columns:1fr 1fr}
+  #cycleField{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+  #cycles{width:49%}
+  button,select,input:not([type=checkbox]){font-size:13px}
+  th,td{padding:8px 4px;font-size:12px}
+  tbody th{font-size:13px}tbody th::before{width:6px;height:6px;margin-right:4px}
+  h2{font-size:17px}
+  .actions{gap:8px}
+  .competition{gap:8px}
+  .competition .check{font-size:12px}
+}
+@media(max-width:375px){
+  main{padding-inline:9px}
+  .switcher label{display:none}.switcher{grid-template-columns:1fr auto}
+  .brand{width:100%}
+  .card{padding:12px}
+  .hero{padding:13px}
+  th,td{padding:7px 3px}tbody th::before{display:none}
+  .competition{grid-template-columns:1fr}.competition .check{min-height:24px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="line">
+  <div class="brand">
+    <svg viewBox="0 0 44 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M22 3 40 34H4ZM22 45 4 14H40Z"/><path d="M10 24h24m-18-10 12 20m0-20L16 34" stroke-width="1"/><circle cx="22" cy="24" r="4.5" fill="#f5f6f0"/></svg>
+    <h1>吃棋 · 训练控制台</h1>
+  </div>
+  <div class="row">
+    <span class="status" id="connection" role="status">正在连接本机</span>
+    <button id="refresh" title="立即刷新本机状态"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>刷新</button>
+  </div>
+</header>
+<div class="switcher">
+  <label for="label">当前实验</label>
+  <select id="label" aria-label="选择实验" disabled></select>
+  <button id="newExperiment" disabled><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>新建实验</button>
+</div>
+<p id="offline" class="notice error" role="alert" hidden></p>
+<p id="message" class="notice" role="status" hidden></p>
+<section class="hero" aria-label="训练进度">
+  <svg class="motif" viewBox="0 0 210 238" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M105 5 204 176H6ZM105 233 6 62H204ZM39 119h132M72 62l66 114m0-114L72 176"/><circle cx="105" cy="119" r="56"/><circle cx="105" cy="119" r="24"/><circle cx="105" cy="119" r="9" fill="currentColor"/></svg>
+  <div>
+    <div class="row"><h2 id="name">本地训练</h2><span id="badge">读取中</span><small id="rules"></small></div>
+    <div class="line progress-line"><div><strong id="done">—</strong><span id="denom">已完成对局</span></div><b id="percent">—</b></div>
+    <progress id="bar" max="1" value="0" aria-label="已完成训练对局"></progress>
+    <div class="metrics"><span>计划轮数<b id="planned">—</b></span><span>累计决策<b id="decisions">—</b></span><span>训练阶段<b id="phase">—</b></span></div>
+  </div>
+  <div class="job">
+    <small>本机任务</small>
+    <strong id="job">等待连接</strong>
+    <p id="jobInfo">每 3 秒自动更新</p>
+    <button id="stop" hidden disabled>请求暂停</button>
+  </div>
+</section>
+<div class="grid">
+  <div class="column">
+    <section class="card">
+      <div class="line"><h2><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M4 6h16M4 12h16M4 18h16"/><g fill="#fffefa"><circle cx="9" cy="6" r="2.2"/><circle cx="16" cy="12" r="2.2"/><circle cx="7" cy="18" r="2.2"/></g></svg>四档轮训</h2><span id="gpu">检测设备</span></div>
+      <p id="trainInfo">每轮依次训练 Luna、Terra、Sol 和 Astra。</p>
+      <form id="settings">
+        <div class="fields" id="fields">
+          <label class="field" id="cycleField"><span id="cycleTitle">训练轮数</span><input id="cycles" type="number" min="1" max="100" required value="1" step="1" inputmode="numeric"></label>
+          <label class="field">计算设备<select id="device"><option value="auto">自动选择</option><option value="cuda" id="cuda">显卡 CUDA</option><option value="cpu">处理器 CPU</option></select></label>
+          <label class="field">并行进程<input id="workers" type="number" min="1" max="12" required value="4" step="1" inputmode="numeric"></label>
+        </div>
+        <button id="train" class="primary" disabled>开始训练</button>
+      </form>
+      <p id="trainTip">训练和比赛共用设备与并行进程设置。没有每日时长限制。</p>
+    </section>
+    <section class="card">
+      <div class="line"><h2><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" fill="none"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>权重与试玩</h2><small>表内数字为训练步数</small></div>
+      <table id="models" data-kind="champions">
+        <thead><tr><th scope="col">档位</th><th scope="col">参数量</th><th scope="col">初始</th><th scope="col">候选</th><th scope="col">常用</th></tr></thead>
+        <tbody id="roster"></tbody>
+      </table>
+      <div class="actions">
+        <select id="kind" aria-label="选择试玩权重">
+          <option value="champions">常用权重</option><option value="candidates">最新候选</option><option value="initial">初始权重</option>
+        </select>
+        <button id="play" disabled>启动试玩</button>
+      </div>
+      <p id="playInfo">游戏会在浏览器中打开。切换权重前，先保存棋谱并关闭当前试玩服务。</p>
+    </section>
+  </div>
+  <div class="column">
+    <section class="card">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"><path d="M7 3h10v7a5 5 0 0 1-10 0Zm0 2H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 3v5m-5 1h10"/></svg>选拔与竞技</h2>
+      <p>选拔让候选挑战同档常用版。循环赛比较四档候选，不更换常用权重。</p>
+      <div class="competition">
+        <label class="field">选拔档位<select id="tier"><option>Astra</option><option>Sol</option><option>Terra</option><option>Luna</option><option value="all">全部四档</option></select></label>
+        <label class="check"><input type="checkbox" id="promote">达标后设为常用</label>
+      </div>
+      <div class="actions buttons"><button id="challenge" disabled>开始选拔</button><button id="round" disabled>四档循环赛</button></div>
+      <p id="eventInfo" class="empty">还没有比赛记录。</p>
+      <ul id="events" aria-label="比赛任务"></ul>
+    </section>
+    <section class="card">
+      <div class="line"><h2><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.75" fill="none" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5ZM15 3v5h4M9 17v-4m3 4v-7m3 7v-2"/></svg>实验报告</h2><small>在新标签页打开</small></div>
+      <p id="reportInfo" class="empty">完成训练或比赛后，可在这里查看报告。</p>
+      <ul id="reports"></ul>
+    </section>
+  </div>
+</div>
+<section class="card logs">
+  <div class="line"><h2>运行日志</h2><label class="check"><input id="follow" type="checkbox" checked>跟随最新输出</label></div>
+  <pre id="log" tabindex="0" aria-label="本机任务日志">等待本机日志…</pre>
+</section>
+<footer>请保持控制台命令窗口开启。关机前先请求暂停，等到显示已暂停或已完成。退出时，在命令窗口按 Ctrl+C。</footer>
+</main>
+<dialog id="create" aria-labelledby="createTitle">
+  <form id="newForm">
+    <h2 id="createTitle">新建独立实验</h2>
+    <p>新实验从发行候选权重开始，单独保存训练进度。原实验不会被覆盖。</p>
+    <label class="field">实验名称<input id="newLabel" autocomplete="off" maxlength="64" pattern="[A-Za-z0-9_][A-Za-z0-9_\-]{0,63}" required placeholder="例如 M6-160-B" spellcheck="false"></label>
+    <p>可用英文字母、数字、下划线和短横线，不能以短横线开头。先预览设置，点击开始训练后才创建实验。</p>
+    <p id="createError" class="warning" role="alert" hidden></p>
+    <div class="actions"><button type="button" id="cancelNew">取消</button><button class="primary" id="preview">预览设置</button></div>
+  </form>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">确认选拔并更新常用权重</h2>
+  <p id="confirmInfo"></p>
+  <p>只想比较棋力时，请取消并关闭「达标后设为常用」。</p>
+  <div class="actions"><button type="button" id="cancelConfirm" autofocus>取消</button><button type="button" class="primary" id="accept">确认选拔</button></div>
+</dialog>
+<noscript>请启用 JavaScript，并通过本机训练控制台启动器打开此页面。</noscript>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const say=(id,value)=>{if($(id).textContent!==String(value))$(id).textContent=value}
+const format=n=>Number.isFinite(n)?n.toLocaleString('zh-CN'):'—'
+const statusText={new:'待创建',complete:'已完成',paused:'已暂停',interrupted:'可恢复',ready:'已就绪',running:'训练中'}
+const phaseText={play:'对弈采样',update:'更新权重',next:'准备下一批',warm:'起步训练',publish:'保存候选'}
+const eventText={complete:'已完成',running:'进行中',paused:'已暂停',ready:'已就绪',judging:'评分中',interrupted:'可恢复'}
+const jobText={play:'人机试玩',train:'四档轮训',challenge:'候选选拔',round:'四档循环赛'}
+const localOnly=['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&/^https?:$/.test(location.protocol)
+let view=null, online=false, sending=false, switching=false, pendingStop='', sequence=0, pendingGet=null, approval=null
+const labels=d=>[...new Set([...(d.labels||[]),d.label])]
+const historic=d=>d.label.toUpperCase()==='M6-01'||d.rules==='classic'
+const running=d=>!!d?.job?.running||d?.state==='running'
+const current=()=>view?.label||''
+const jobKey=j=>JSON.stringify([j?.kind,j?.label,j?.name])
+const editable=d=>!historic(d)&&!running(d)&&online&&!sending&&!switching
+function notice(id,text,error=false){
+  say(id,text||'')
+  $(id).hidden=!text
+  $(id).classList.toggle('error',error)
+}
+function element(tag,text){
+  const n=document.createElement(tag)
+  if(text!=null)n.textContent=text
+  return n
+}
+function buttons(){
+  const locked=!online||!view||switching||sending
+  const busy=locked||running(view)
+  const blocked=busy||historic(view)
+  $('label').disabled=sending||switching||!view
+  $('newExperiment').disabled=busy
+  $('refresh').disabled=sending||switching
+  $('preview').disabled=busy
+  $('cycles').disabled=blocked||$('cycleField').hidden
+  for(const id of ['workers','device','train'])$(id).disabled=blocked
+  const requiresTraining=blocked||view.state==='new'
+  for(const id of ['tier','promote','challenge','round','accept'])$(id).disabled=requiresTraining
+  for(const b of $('events').querySelectorAll('button'))b.disabled=requiresTraining
+  $('play').disabled=$('kind').disabled=busy||!view.models?.length
+  const job=view?.job
+  $('stop').hidden=!job?.running
+  const stopping=job?.running&&jobKey(job)===pendingStop
+  $('stop').disabled=locked||!job?.running||stopping
+  say('stop',job?.kind==='play'?(stopping?'正在关闭':'关闭试玩服务'):(stopping?'等待保存':'请求暂停'))
+}
+function renderRoster(d){
+  const rows=(d.models||[]).map(m=>{
+    const tr=element('tr')
+    const name=element('th',m.tier)
+    name.scope='row'
+    const params=element('td',Number.isFinite(m.parameters)?(m.parameters/10000).toFixed(1)+' 万':'—')
+    params.title=format(m.parameters)+' 个参数'
+    tr.append(name,params)
+    for(const field of ['initial','candidate','champion'])tr.append(element('td',format(m[field])))
+    return tr
+  })
+  if(!rows.length){
+    const row=element('tr'),cell=element('td','实验创建后显示四档权重。')
+    cell.colSpan=5;row.append(cell);rows.push(row)
+  }
+  $('roster').replaceChildren(...rows)
+}
+function renderLinks(d){
+  const links=[]
+  for(const report of d.reports||[]){
+    if(typeof report.url!=='string'||!report.url)continue
+    let url
+    try{url=new URL(report.url,location.href)}catch{continue}
+    if(url.origin!==location.origin||!/^https?:$/.test(url.protocol)||url.username||url.password)continue
+    const link=element('a',report.title||'查看报告')
+    link.href=url.href;link.target='_blank';link.rel='noopener noreferrer'
+    const li=element('li');li.append(link);links.push(li)
+  }
+  $('reports').replaceChildren(...links)
+  $('reportInfo').hidden=!!links.length
+}
+function renderEvents(d){
+  const rows=(d.events||[]).map(e=>{
+    const li=element('li'),info=element('div')
+    info.append(element('b',e.name),element('small',(e.mode==='challenge'?'选拔':'循环赛')+' · '+(eventText[e.phase]||'未完成')))
+    li.append(info)
+    if(e.phase!=='complete'&&!historic(d)){
+      const button=element('button','继续比赛')
+      button.onclick=()=>action('resumeMatch',{name:e.name})
+      li.append(button)
+    }
+    return li
+  })
+  $('events').replaceChildren(...rows)
+  $('eventInfo').hidden=!!rows.length
+  say('eventInfo',historic(d)?'历史实验只开放查看与试玩。':d.state==='new'?'创建实验后即可发起比赛。':'还没有比赛记录。')
+}
+function render(d){
+  const before=view, changed=before?.label!==d.label
+  if(changed||before?.state!==d.state){
+    $('cycles').value='1'
+    $('promote').checked=false
+    if(changed){$('tier').value='Astra';$('kind').value='champions';$('models').dataset.kind='champions'}
+  }
+  if(changed||JSON.stringify(labels(before))!==JSON.stringify(labels(d))){
+    $('label').replaceChildren(...labels(d).map(name=>new Option(name,name)))
+  }
+  $('label').value=d.label
+  view=d
+  const job=d.job, active=job?.running, old=historic(d)
+  const creating=d.state==='new', complete=d.state==='complete'
+  if(!active||jobKey(job)!==pendingStop)pendingStop=''
+  const resumed=!creating&&!complete
+  say('name',d.label)
+  say('badge',statusText[d.state]||'未知状态')
+  $('badge').dataset.state=d.state
+  say('rules',format(d.maxTurns)+' 手 · '+(d.rules==='classic'?'经典计分':'判死计分'))
+  say('done',format(d.done))
+  say('denom',d.total?' / '+format(d.total)+' 局':'局 · 尚无训练计划')
+  $('bar').max=d.total||1
+  $('bar').value=d.done||0
+  say('percent',d.total?(100*d.done/d.total).toFixed(1)+'%':'—')
+  say('planned',format(d.cycles))
+  say('decisions',format(d.decisions))
+  say('phase',complete?'本轮完成':creating?'待开始':[(d.tier||''),phaseText[d.phase]||'待开始'].filter(Boolean).join(' · '))
+  say('job',active?(jobText[job.kind]||'本机任务')+'运行中':d.state==='running'?'外部训练中':job?.exitCode?'任务异常退出':'本机空闲')
+  say('jobInfo',active?[job.label,job.name,pendingStop?'已请求停止，请等待':job.kind==='play'?'浏览器中试玩':'可请求暂停'].filter(Boolean).join(' · '):
+      d.state==='running'?'请在原训练窗口暂停。':job?.exitCode?'退出码 '+job.exitCode+'，请查看运行日志。':'可启动一项本机任务。')
+  $('cuda').disabled=!d.cuda
+  if(!d.cuda&&$('device').value==='cuda')$('device').value='auto'
+  say('gpu',d.cuda?'CUDA 可用':'仅 CPU')
+  $('gpu').dataset.ok=String(!!d.cuda)
+  $('cycleField').hidden=resumed||old
+  $('fields').classList.toggle('resume',resumed||old)
+  say('cycleTitle',complete?'追加轮数':'训练轮数')
+  say('train',old?'历史实验 · 只读':d.state==='running'?'训练进行中':complete?'追加训练':creating?'开始训练':'从断点继续')
+  say('trainInfo',old?'历史经典实验只可查看或试玩。请切换至 M6-160 或新建独立实验。':
+    '每轮依次训练 Luna、Terra、Sol 和 Astra，不单独训练某一档。')
+  $('trainInfo').classList.toggle('warning',old)
+  say('trainTip',old?'历史进度和权重保持不变。':(creating?'从发行候选权重开始。':complete?'在现有进度上追加，每轮包含四档。':'沿用存档轮数，全部完成后可追加。')+'设备和进程数也用于新比赛。')
+  const differs=k=>changed||JSON.stringify(before?.[k])!==JSON.stringify(d[k])
+  if(differs('models'))renderRoster(d)
+  if(differs('reports'))renderLinks(d)
+  if(differs('events')||before?.state!==d.state)renderEvents(d)
+  if(differs('log')){
+    const node=$('log'),offset=node.scrollTop
+    node.textContent=d.log?.length?d.log.join('\n'):'尚无日志。启动训练、比赛或试玩后，最新输出将显示在这里。'
+    node.scrollTop=$('follow').checked?node.scrollHeight:offset
+  }
+  buttons()
+}
+async function request(url,options={}){
+  if(!localOnly)throw Error('请通过本机训练控制台启动器打开此页面。')
+  const response=await fetch(url,{cache:'no-store',mode:'same-origin',redirect:'error',...options})
+  const body=await response.json().catch(()=>null)
+  if(!response.ok||!body)throw Error(body?.error||'本机服务响应异常（'+response.status+'）')
+  return body
+}
+async function refresh(name=current(),preview=false){
+  if(sending)return
+  const token=++sequence
+  pendingGet?.abort()
+  const controller=new AbortController()
+  pendingGet=controller
+  switching=preview||name!==current()
+  if(switching)buttons()
+  const timeout=setTimeout(()=>controller.abort(),12000)
+  try{
+    const d=await request('/api/status'+(name?'?label='+encodeURIComponent(name):''),{signal:controller.signal})
+    if(token!==sequence)return
+    if(!d.label||!Object.hasOwn(statusText,d.state)||(name&&d.label!==name))throw Error('收到的实验状态不匹配。')
+    if(preview&&d.state!=='new')throw Error('该实验已经存在，请换一个名称。')
+    if(switching)notice('message','')
+    online=true
+    render(d)
+    if(preview)$('create').close()
+    notice('offline','')
+    say('connection','本机已连接 · '+new Date().toLocaleTimeString('zh-CN',{hour12:false}))
+    $('connection').dataset.state='up'
+  }catch(e){
+    if(token!==sequence)return
+    const msg=e.name==='AbortError'?'本机响应超时。':e instanceof TypeError?'未能连接本机服务，请检查控制台命令窗口。':e.message
+    if(preview)notice('createError',msg,true)
+    else{
+      online=false
+      say('connection','连接中断')
+      $('connection').dataset.state='down'
+      notice('offline',msg+(view?' 当前显示上次读取的数据。':''),true)
+      $('label').value=current()
+    }
+  }finally{
+    clearTimeout(timeout)
+    if(token===sequence){pendingGet=null;switching=false;buttons()}
+  }
+}
+async function action(kind,options={}){
+  if(!view||!online||sending||switching)return
+  const stop=kind==='pause'||kind==='stopPlay'
+  const job=view.job
+  if(stop){
+    if(!job?.running||pendingStop||((kind==='stopPlay')!==(job.kind==='play')))return
+  }else if(running(view)||(kind!=='play'&&!editable(view)))return
+  const label=stop?job.label:view.label
+  sending=true
+  sequence++
+  pendingGet?.abort()
+  pendingGet=null
+  buttons()
+  notice('message','正在提交请求…')
+  try{
+    const result=await request('/api/action',{method:'POST',headers:{'Content-Type':'application/json','X-Chiqi':'1'},
+      body:JSON.stringify({action:kind,label,...options}),signal:AbortSignal.timeout(30000)})
+    if(stop)pendingStop=jobKey(job)
+    if(kind==='challenge')$('promote').checked=false
+    notice('message',result.message||'请求已提交。')
+  }catch(e){
+    notice('message',e.name==='TimeoutError'||e instanceof TypeError?'请求结果尚未确认，请先核对本机状态。':e.message,true)
+  }finally{
+    sending=false
+    await refresh()
+  }
+}
+const deviceOptions=()=>({device:$('device').value,workers:$('workers').valueAsNumber})
+$('settings').onsubmit=e=>{
+  e.preventDefault()
+  if(!$('train').disabled)action('train',{...deviceOptions(),cycles:$('cycleField').hidden?1:$('cycles').valueAsNumber})
+}
+$('kind').onchange=()=>{$('models').dataset.kind=$('kind').value}
+$('play').onclick=()=>action('play',{kind:$('kind').value})
+$('round').onclick=()=>{if($('workers').reportValidity())action('round',deviceOptions())}
+$('challenge').onclick=()=>{
+  if(!$('workers').reportValidity())return
+  const tier=$('tier').value
+  const options={...deviceOptions(),tier,promote:$('promote').checked}
+  if(!options.promote)return action('challenge',options)
+  approval={label:current(),options}
+  say('confirmInfo','实验 '+current()+' 将对'+(tier==='all'?'全部四档':' '+tier+' 档')+'进行选拔。通过选拔的候选会替换对应的常用权重。')
+  $('confirm').showModal()
+}
+$('accept').onclick=()=>{
+  $('confirm').close()
+  if(approval?.label===current()&&editable(view))action('challenge',approval.options)
+  approval=null
+}
+$('cancelConfirm').onclick=()=>$('confirm').close()
+$('stop').onclick=()=>action(view.job?.kind==='play'?'stopPlay':'pause')
+$('label').onchange=()=>refresh($('label').value)
+$('refresh').onclick=()=>refresh()
+$('follow').onchange=()=>{if($('follow').checked)$('log').scrollTop=$('log').scrollHeight}
+$('newExperiment').onclick=()=>{
+  $('newForm').reset()
+  notice('createError','')
+  $('create').showModal()
+  $('newLabel').focus()
+}
+$('cancelNew').onclick=()=>$('create').close()
+$('newForm').onsubmit=e=>{
+  e.preventDefault()
+  if($('preview').disabled)return
+  const name=$('newLabel').value
+  if(labels(view).some(t=>t.toLowerCase()===name.toLowerCase()))return notice('createError','名称已存在。请选择原实验或换一个名称。',true)
+  refresh(name,true)
+}
+refresh()
+if(localOnly)setInterval(()=>{if(!pendingGet&&!sending)refresh()},3000)
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@ from contextlib import closing
 import errno
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import socket
 import sys
@@ -180,6 +181,12 @@ def main(argv=None):
                         opened = False
                     if not opened:
                         print("请用浏览器打开上方地址。")
+                if os.environ.get("CHIQI_CONSOLE_CHILD")=="1":
+                    from threading import Thread
+                    def close_with_console():
+                        sys.stdin.read()
+                        server.shutdown()
+                    Thread(target=close_with_console,daemon=True).start()
                 server.serve_forever(poll_interval=.25)
     except KeyboardInterrupt:
         print("人机服务已停止。")

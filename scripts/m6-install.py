@@ -193,6 +193,26 @@ def setup(args, kind="champions"):
 def main():
     os.chdir(ROOT)
     sys.path.insert(0, str(ROOT))
+    if sys.argv[1:2] == ["console"]:
+        if "--help" not in sys.argv[2:]:
+            if not node_check():
+                print("请先安装 Node.js，离线双人请直接双击吃棋.html。")
+                return 1
+            if not check_packages():
+                if sys.argv[2:] or not sys.stdin.isatty():
+                    print("请运行“安装人机环境.cmd”配置控制台环境。")
+                    return 1
+                print("首次运行需准备训练环境，安装前请选择 CPU 或 CUDA 版。")
+                code=setup([])
+                if code or not (LOCAL/"Scripts"/"python.exe").is_file():
+                    return code
+                return subprocess.call([str(LOCAL/"Scripts"/"python.exe"),"-B","-I","-u","-X","utf8",
+                                        str(Path(__file__).resolve()),"console","--installed"])
+        if "--installed" in sys.argv:
+            sys.argv.remove("--installed")
+        del sys.argv[1]
+        from ai.m6.console import main as console
+        return console()
     if sys.argv[1:2] in (["train"], ["league"]):
         import runpy
         module = "ai.m6.cli" if sys.argv[1] == "train" else "ai.m6.league"

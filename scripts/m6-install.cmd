@@ -43,6 +43,7 @@ goto done
 "%M6_PY%" %M6_SWITCH% -B -I -u -X utf8 scripts\m6-install.py %M6_ACTION% %M6_KIND% %*
 set "M6_RESULT=%ERRORLEVEL%"
 :done
+if "%~1"=="" if "%M6_ACTION%"=="console" if not "%M6_RESULT%"=="0" pause
 if "%~1"=="" if "%M6_ACTION%"=="setup" pause
 if "%~1"=="" if "%M6_ACTION%"=="train" pause
 if "%~1"=="" if "%M6_ACTION%"=="league" pause
